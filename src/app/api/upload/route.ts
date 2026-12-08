@@ -1,0 +1,84 @@
+import { NextResponse } from "next/server";
+import { getCurrentUser } from "@/lib/auth";
+import { prisma } from "@/lib/db";
+import { audit } from "@/lib/audit";
+import { cloudinaryConfigured, uploadToCloudinary } from "@/lib/cloudinary";
+
+export const runtime = "nodejs";
+
+// Fungsi serverless Vercel membatasi isi permintaan sekitar 4,5 MB, jadi batasnya 4 MB.
+const MAX_IMAGE = 4 * 1024 * 1024;
+const MAX_PDF = 4 * 1024 * 1024;
+
+type Kind = "jpeg" | "png" | "webp" | "pdf";
+
+/** Memeriksa tanda tangan (magic bytes) berkas, bukan hanya mengandalkan tipe dari browser. */
+function sniff(bytes: Uint8Array): Kind | null {
+  const startsWith = (...sig: number[]) => sig.every((b, i) => bytes[i] === b);
+  if (startsWith(0xff, 0xd8, 0xff)) return "jpeg";
+  if (startsWith(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) return "png";
+  if (startsWith(0x52, 0x49, 0x46, 0x46) && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) return "webp";
+  if (startsWith(0x25, 0x50, 0x44, 0x46)) return "pdf";
+  return null;
+}
+
+const MIME: Record<Kind, string> = { jpeg: "image/jpeg", png: "image/png", webp: "image/webp", pdf: "application/pdf" };
+
+export async function POST(request: Request) {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Sesi berakhir. Silakan login kembali." }, { status: 401 });
+
+  // Perlindungan CSRF sederhana: permintaan harus berasal dari origin yang sama.
+  const origin = request.headers.get("origin");
+  const host = request.headers.get("host");
+  if (origin && host && new URL(origin).host !== host) {
+    return NextResponse.json({ error: "Permintaan ditolak." }, { status: 403 });
+  }
+
+  if (!cloudinaryConfigured()) {
+    return NextResponse.json(
+      { error: "Penyimpanan foto belum dikonfigurasi (Cloudinary). Atau tempel tautan gambar HTTPS pada kolom tautan." },
+      { status: 503 },
+    );
+  }
+
+  const form = await request.formData().catch(() => null);
+  const file = form?.get("file");
+  const accept = form?.get("accept") === "doc" ? "doc" : "image";
+  if (!(file instanceof File) || file.size === 0) {
+    return NextResponse.json({ error: "Pilih berkas terlebih dahulu." }, { status: 400 });
+  }
+
+  const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+  const kind = sniff(head);
+  const allowed: Kind[] = accept === "doc" ? ["jpeg", "png", "webp", "pdf"] : ["jpeg", "png", "webp"];
+  if (!kind || !allowed.includes(kind)) {
+    return NextResponse.json(
+      { error: accept === "doc" ? "Berkas harus berupa PDF, JPG, PNG, atau WebP." : "Gunakan gambar JPG, PNG, atau WebP." },
+      { status: 400 },
+    );
+  }
+  const limit = kind === "pdf" ? MAX_PDF : MAX_IMAGE;
+  if (file.size > limit) {
+    return NextResponse.json({ error: `Ukuran berkas maksimal ${limit / 1024 / 1024} MB.` }, { status: 400 });
+  }
+
+  try {
+    const uploaded = await uploadToCloudinary(file, { limitSize: kind !== "pdf" });
+    const media = await prisma.media.create({
+      data: {
+        url: uploaded.url,
+        publicId: uploaded.publicId,
+        fileName: file.name.slice(0, 200),
+        mimeType: MIME[kind],
+        sizeBytes: uploaded.bytes,
+        uploadedById: user.id,
+      },
+    });
+    await audit({ actor: user, action: "UPLOAD", entityType: "media", entityId: media.id, summary: `Mengunggah ${file.name.slice(0, 80)}` });
+    return NextResponse.json({ id: media.id, url: media.url, fileName: media.fileName, mimeType: media.mimeType });
+  } catch (error) {
+    console.error("[upload] gagal:", error instanceof Error ? error.message : error);
+    return NextResponse.json({ error: "Unggah gagal. Periksa koneksi lalu coba lagi." }, { status: 502 });
+  }
+}

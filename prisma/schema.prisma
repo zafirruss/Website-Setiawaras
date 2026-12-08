@@ -1,0 +1,339 @@
+// Skema database Platform Digitalisasi Informasi dan Potensi Desa Setiawaras
+// Mengacu pada PRD v1.1 bagian 9 (Rancangan Data dan Database).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  SUPERADMIN
+  ADMIN
+  EDITOR
+}
+
+enum Status {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum CategoryType {
+  BUDAYA
+  UMKM
+  WISATA
+}
+
+model AdminUser {
+  id             String    @id @default(cuid())
+  name           String
+  email          String    @unique
+  passwordHash   String
+  role           Role      @default(EDITOR)
+  isActive       Boolean   @default(true)
+  failedAttempts Int       @default(0)
+  lockedUntil    DateTime?
+  lastLoginAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  cultureArticles CultureArticle[]
+  newsArticles    NewsArticle[]
+  medicinalPlants MedicinalPlant[]
+  disasterGuides  DisasterGuide[]
+  media           Media[]
+  auditLogs       AuditLog[]
+}
+
+// Satu record utama yang diperbarui admin (PRD 9.1).
+model VillageProfile {
+  id                String    @id @default(cuid())
+  villageName       String    @default("Setiawaras")
+  tagline           String?
+  subdistrict       String?
+  regency           String?
+  province          String?
+  postalCode        String?
+  shortDescription  String?
+  fullDescription   String?
+  history           String?
+  historySource     String?
+  historyVerifiedBy String?
+  historyVerifiedAt DateTime?
+  vision            String?
+  mission           String?
+  address           String?
+  officialContact   String?
+  officialEmail     String?
+  officialWhatsapp  String?
+  officeHours       String?
+  mapsUrl           String?
+  latitude          Float?
+  longitude         Float?
+  heroImage         String?
+  instagramUrl      String?
+  facebookUrl       String?
+  youtubeUrl        String?
+  status            Status    @default(DRAFT)
+  updatedAt         DateTime  @updatedAt
+}
+
+model ContentCategory {
+  id        String       @id @default(cuid())
+  name      String
+  slug      String
+  type      CategoryType
+  createdAt DateTime     @default(now())
+
+  cultureArticles CultureArticle[]
+  umkms           Umkm[]
+  tourismPlaces   TourismPlace[]
+
+  @@unique([type, slug])
+}
+
+model CultureArticle {
+  id               String           @id @default(cuid())
+  title            String
+  slug             String           @unique
+  excerpt          String
+  body             String
+  categoryId       String?
+  category         ContentCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  coverImage       String?
+  coverAlt         String?
+  eventTime        String?
+  preservationNote String?
+  sourceNote       String?
+  verifiedBy       String?
+  verifiedAt       DateTime?
+  status           Status           @default(DRAFT)
+  publishedAt      DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  createdById      String?
+  createdBy        AdminUser?       @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([status])
+}
+
+model Umkm {
+  id             String           @id @default(cuid())
+  name           String
+  slug           String           @unique
+  categoryId     String?
+  category       ContentCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  description    String
+  products       String?
+  ownerName      String?
+  phone          String?
+  whatsapp       String?
+  contactConsent Boolean          @default(false)
+  address        String?
+  mapsUrl        String?
+  mapsChecked    Boolean          @default(false)
+  latitude       Float?
+  longitude      Float?
+  instagramUrl   String?
+  coverImage     String?
+  coverAlt       String?
+  status         Status           @default(DRAFT)
+  publishedAt    DateTime?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([status])
+}
+
+model TourismPlace {
+  id               String           @id @default(cuid())
+  name             String
+  slug             String           @unique
+  categoryId       String?
+  category         ContentCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  shortDescription String
+  description      String
+  attraction       String?
+  facilities       String?
+  operatingHours   String?
+  ticketInfo       String?
+  contact          String?
+  address          String?
+  mapsUrl          String?
+  mapsChecked      Boolean          @default(false)
+  latitude         Float?
+  longitude        Float?
+  coverImage       String?
+  coverAlt         String?
+  status           Status           @default(DRAFT)
+  publishedAt      DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([status])
+}
+
+model Media {
+  id           String    @id @default(cuid())
+  url          String
+  publicId     String?
+  fileName     String
+  altText      String?
+  mimeType     String
+  sizeBytes    Int
+  uploadedById String?
+  uploadedBy   AdminUser? @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime  @default(now())
+
+  galleryItems GalleryItem[]
+  guides       DisasterGuide[]
+}
+
+model GalleryItem {
+  id               String   @id @default(cuid())
+  title            String
+  description      String?
+  category         String
+  mediaId          String
+  media            Media    @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+  displayOrder     Int      @default(0)
+  featured         Boolean  @default(false)
+  consentConfirmed Boolean  @default(false)
+  status           Status   @default(DRAFT)
+  createdAt        DateTime @default(now())
+
+  @@index([status])
+}
+
+model NewsArticle {
+  id          String     @id @default(cuid())
+  title       String
+  slug        String     @unique
+  excerpt     String
+  body        String
+  author      String?
+  coverImage  String?
+  coverAlt    String?
+  status      Status     @default(DRAFT)
+  publishedAt DateTime?
+  createdById String?
+  createdBy   AdminUser? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([status, publishedAt])
+}
+
+model AuditLog {
+  id         String     @id @default(cuid())
+  actorId    String?
+  actor      AdminUser? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  actorName  String?
+  action     String
+  entityType String
+  entityId   String?
+  summary    String
+  createdAt  DateTime   @default(now())
+
+  @@index([createdAt])
+}
+
+// Data agregat hasil survei; JANGAN menyimpan identitas atau kondisi kesehatan individu warga.
+model HealthIssue {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  surveyYear  Int?
+  status      Status   @default(DRAFT)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  plants MedicinalPlantHealthIssue[]
+}
+
+model MedicinalPlant {
+  id               String     @id @default(cuid())
+  localName        String
+  commonName       String?
+  latinName        String?
+  slug             String     @unique
+  shortDescription String
+  partsUsed        String?
+  preparation      String?
+  usageNotes       String?
+  warnings         String?
+  sourceNote       String?
+  verifiedBy       String?
+  verifiedAt       DateTime?
+  coverImage       String?
+  coverAlt         String?
+  status           Status     @default(DRAFT)
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+  createdById      String?
+  createdBy        AdminUser? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  healthIssues MedicinalPlantHealthIssue[]
+
+  @@index([status])
+}
+
+model MedicinalPlantHealthIssue {
+  plantId       String
+  healthIssueId String
+  plant         MedicinalPlant @relation(fields: [plantId], references: [id], onDelete: Cascade)
+  healthIssue   HealthIssue    @relation(fields: [healthIssueId], references: [id], onDelete: Cascade)
+
+  @@id([plantId, healthIssueId])
+}
+
+model DisasterGuide {
+  id                 String          @id @default(cuid())
+  hazardType         String
+  title              String
+  slug               String          @unique
+  summary            String
+  beforeSteps        String[]
+  duringSteps        String[]
+  afterSteps         String[]
+  routeDescription   String?
+  routeImage         String?
+  routeImageAlt      String?
+  downloadMediaId    String?
+  downloadMedia      Media?          @relation(fields: [downloadMediaId], references: [id], onDelete: SetNull)
+  emergencyContacts  Json            @default("[]")
+  verifiedBy         String?
+  verifiedAt         DateTime?
+  status             Status          @default(DRAFT)
+  displayOrder       Int             @default(0)
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  createdById        String?
+  createdBy          AdminUser?      @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  assemblyPoints AssemblyPoint[]
+
+  @@index([status])
+}
+
+model AssemblyPoint {
+  id           String        @id @default(cuid())
+  guideId      String
+  guide        DisasterGuide @relation(fields: [guideId], references: [id], onDelete: Cascade)
+  name         String
+  description  String?
+  address      String?
+  mapsUrl      String?
+  latitude     Float?
+  longitude    Float?
+  capacityNote String?
+  verifiedAt   DateTime?
+  displayOrder Int           @default(0)
+  status       Status        @default(PUBLISHED)
+}
