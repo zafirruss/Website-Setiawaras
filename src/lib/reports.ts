@@ -51,3 +51,56 @@ export async function dusunsNotReported(year: number, week: number) {
 export function thisWeek() {
   return currentWeek();
 }
+
+export type FormIndicator = {
+  id: string;
+  key: string;
+  label: string;
+  description: string | null;
+  group: string;
+  kind: "FLOW" | "STOCK";
+  unit: string;
+  required: boolean;
+  minValue: number;
+  maxValue: number;
+  sensitive: boolean;
+};
+
+/** Indikator aktif untuk formulir, urut per kelompok. */
+export async function activeIndicators(): Promise<FormIndicator[]> {
+  return prisma.indicator.findMany({
+    where: { isActive: true },
+    orderBy: [{ sortOrder: "asc" }, { label: "asc" }],
+    select: {
+      id: true,
+      key: true,
+      label: true,
+      description: true,
+      group: true,
+      kind: true,
+      unit: true,
+      required: true,
+      minValue: true,
+      maxValue: true,
+      sensitive: true,
+    },
+  });
+}
+
+/** Nilai laporan sebagai peta kunci indikator → angka. */
+export function valuesByKey(values: { value: number; indicator: { key: string } }[]): Record<string, number> {
+  return Object.fromEntries(values.map((v) => [v.indicator.key, v.value]));
+}
+
+/** Laporan DISETUJUI terakhir dusun ini sebelum minggu tertentu (untuk "minggu lalu" dan isian awal STOCK). */
+export async function previousApproved(dusunId: string, year: number, week: number) {
+  return prisma.weeklyReport.findFirst({
+    where: {
+      dusunId,
+      status: "APPROVED",
+      OR: [{ year: { lt: year } }, { year, week: { lt: week } }],
+    },
+    orderBy: [{ year: "desc" }, { week: "desc" }],
+    include: { values: { include: { indicator: { select: { key: true } } } } },
+  });
+}

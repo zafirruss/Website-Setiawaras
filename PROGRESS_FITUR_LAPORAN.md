@@ -6,7 +6,7 @@ Acuan: `PROMPT_Fitur_Laporan_Dusun.md`. Berkas ini diperbarui di akhir setiap fa
 
 - [x] Fase 1: peran dan akun
 - [x] Fase 2: master data (Dusun, Indikator)
-- [ ] Fase 3: laporan mingguan
+- [x] Fase 3: laporan mingguan
 - [ ] Fase 4: statistik dan dashboard publik real-time
 - [ ] Fase 5: struktur pemerintahan
 - [ ] Fase 6: rekap, ekspor CSV, koreksi penduduk, data contoh, tes, dokumentasi
@@ -32,3 +32,11 @@ Acuan: `PROMPT_Fitur_Laporan_Dusun.md`. Berkas ini diperbarui di akhir setiap fa
   indikator yang belum ada, jadi perubahan admin tidak ditimpa. Kunci, kelompok, dan jenis indikator bawaan dikunci.
 - Indikator yang sudah dipakai laporan tidak bisa dihapus (hanya dinonaktifkan) agar riwayat utuh.
 - Data awal penduduk dusun berlaku untuk laporan yang minggunya dimulai pada/sesudah `baselineDate`.
+- Alur laporan: `saveReport` (Kepala Dusun, draft/kirim) dan `decideReport` (periksa/kembalikan/setujui/tolak/buka kembali)
+  di `src/actions/reports.ts`. Semua transisi memakai `updateMany` bersyarat status agar dua keputusan tidak bertabrakan.
+- Operator: "Tandai sudah diperiksa" (opsional) dan "Kembalikan untuk revisi". Kepala Desa/Super Admin: setujui/kembalikan/tolak.
+  Persetujuan oleh Super Admin dicatat sebagai "override Super Admin" di riwayat.
+- Laporan ditolak juga bisa dibuka kembali (agar minggu itu tetap bisa dilaporkan, karena 1 dusun 1 laporan per minggu).
+- Saat dikirim ulang setelah revisi, penanda "sudah diperiksa" direset agar Operator memeriksa lagi.
+- "Minggu lalu" = laporan DISETUJUI terakhir dusun itu sebelum minggu laporan. Isian STOCK terisi awal dari laporan tersebut.
+- Laporan tidak dapat disetujui bila tidak lolos validasi (wajib, rentang, aturan silang). Anomali hanya peringatan.
