@@ -6,7 +6,7 @@ export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
-  const fixed = ["", "/profil", "/sejarah", "/budaya", "/umkm", "/wisata", "/tanaman-obat", "/evakuasi", "/berita", "/galeri", "/kontak"];
+  const fixed = ["", "/profil", "/sejarah", "/struktur-pemerintahan", "/data-desa", "/budaya", "/umkm", "/wisata", "/tanaman-obat", "/evakuasi", "/berita", "/galeri", "/kontak"];
   const slugs = await allPublishedSlugs();
   const dynamic = Object.entries(slugs).flatMap(([section, rows]) =>
     rows.map((r) => ({ url: `${base}/${section}/${r.slug}`, lastModified: r.updatedAt })),

@@ -4,17 +4,29 @@ import { Card, LinkButton, SectionTitle } from "@/components/public/ui";
 import { getGallery, getProfile, latestEntries } from "@/lib/queries";
 import { menuItems } from "@/lib/site";
 import { FALLBACK_IMAGE, optimizeImage } from "@/lib/utils";
+import { getVillageStatsSafe } from "@/lib/village-stats";
 
 export const revalidate = 300;
 
 export default async function HomePage() {
-  const [profile, wisata, umkm, berita, strip] = await Promise.all([
+  const [profile, wisata, umkm, berita, strip, stats] = await Promise.all([
     getProfile(),
     latestEntries("wisata", 3),
     latestEntries("umkm", 3),
     latestEntries("berita", 3),
     getGallery({ take: 4, featuredFirst: true }),
+    getVillageStatsSafe(),
   ]);
+  const nf = new Intl.NumberFormat("id-ID");
+  // Ringkasan data desa hanya tampil bila sudah ada data yang disetujui.
+  const summary = stats.hasData
+    ? [
+        { label: "Jumlah penduduk", value: stats.population ? nf.format(stats.population.total) : null, icon: "users" },
+        { label: "Kartu Keluarga", value: stats.population ? nf.format(stats.population.households) : null, icon: "home" },
+        { label: "Prevalensi stunting", value: stats.stunting?.prevalenceLabel ?? null, icon: "heart" },
+        { label: "Balita terdata", value: stats.toddlers?.label ?? null, icon: "leaf" },
+      ].filter((x) => x.value !== null)
+    : [];
   const landscape = profile?.heroImage || FALLBACK_IMAGE;
   const aboutLead =
     profile?.shortDescription ||
@@ -80,6 +92,30 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
+
+      {summary.length > 0 && (
+        <section className="container home-data" aria-label="Ringkasan data desa">
+          <div className="home-data-head">
+            <div className="eyebrow">
+              <span />
+              DATA DESA TERKINI
+            </div>
+            <Link className="text-link" href="/data-desa">
+              Lihat dashboard data desa
+              <Icon name="arrow" size={18} />
+            </Link>
+          </div>
+          <div className="home-data-grid">
+            {summary.map((item) => (
+              <Link key={item.label} href="/data-desa" className="home-data-item">
+                <Icon name={item.icon} size={22} />
+                <strong>{item.value}</strong>
+                <small>{item.label}</small>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="container section about-section">
         <div className="about-visual">

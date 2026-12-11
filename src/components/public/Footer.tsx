@@ -31,6 +31,8 @@ export default function Footer({ profile }: { profile: VillageProfile | null }) 
             <h4>Jelajahi Desa</h4>
             <Link href="/profil">Profil Desa</Link>
             <Link href="/sejarah">Sejarah Desa</Link>
+            <Link href="/struktur-pemerintahan">Struktur Pemerintahan</Link>
+            <Link href="/data-desa">Data Desa</Link>
             <Link href="/budaya">Adat & Budaya</Link>
             <Link href="/wisata">Wisata Desa</Link>
             <Link href="/umkm">UMKM Desa</Link>

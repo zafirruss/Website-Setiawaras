@@ -7,7 +7,7 @@ Acuan: `PROMPT_Fitur_Laporan_Dusun.md`. Berkas ini diperbarui di akhir setiap fa
 - [x] Fase 1: peran dan akun
 - [x] Fase 2: master data (Dusun, Indikator)
 - [x] Fase 3: laporan mingguan
-- [ ] Fase 4: statistik dan dashboard publik real-time
+- [x] Fase 4: statistik dan dashboard publik real-time
 - [ ] Fase 5: struktur pemerintahan
 - [ ] Fase 6: rekap, ekspor CSV, koreksi penduduk, data contoh, tes, dokumentasi
 
@@ -40,3 +40,11 @@ Acuan: `PROMPT_Fitur_Laporan_Dusun.md`. Berkas ini diperbarui di akhir setiap fa
 - Saat dikirim ulang setelah revisi, penanda "sudah diperiksa" direset agar Operator memeriksa lagi.
 - "Minggu lalu" = laporan DISETUJUI terakhir dusun itu sebelum minggu laporan. Isian STOCK terisi awal dari laporan tersebut.
 - Laporan tidak dapat disetujui bila tidak lolos validasi (wajib, rentang, aturan silang). Anomali hanya peringatan.
+- Statistik: `src/lib/stats.ts` (murni) → `src/lib/village-stats.ts` (`unstable_cache`, tag `village-stats`).
+  `toPublicStats()` hanya mengeluarkan agregat desa dari indikator `publicVisible`; rincian per dusun tidak ikut.
+- `version` statistik = waktu persetujuan/koreksi terakhir + jumlah laporan disetujui + jumlah koreksi, sehingga
+  pembukaan kembali (data berkurang) juga mengubah versi dan memicu pembaruan di tab yang terbuka.
+- Bila jumlah stunting disamarkan ("< 5"), prevalensi juga hanya ditampilkan sebagai batas atas (mis. "< 2,5%"),
+  dan titik tren minggu itu dikosongkan, agar jumlah kasus tidak bisa dihitung balik dari persentase.
+- Penduduk hanya dihitung untuk dusun yang punya tanggal data awal; cakupannya ditampilkan.
+- Grafik tren: tiga grafik SVG satu seri (tanpa dua sumbu Y), crosshair + tooltip (hover/keyboard), tabel alternatif.

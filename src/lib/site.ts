@@ -48,12 +48,30 @@ export const pageInfo: Record<string, { title: string; eyebrow: string; desc: st
     eyebrow: "Berita & Pengumuman",
     desc: "Ikuti cerita, kegiatan, dan informasi terbaru dari Desa Setiawaras.",
   },
+  "struktur-pemerintahan": {
+    title: "Struktur Pemerintahan Desa",
+    eyebrow: "Pemerintah Desa",
+    desc: "Susunan perangkat Pemerintah Desa Setiawaras, dari Kepala Desa hingga Kepala Dusun.",
+  },
+  "data-desa": {
+    title: "Data Desa dalam Angka",
+    eyebrow: "Dashboard Data Desa",
+    desc: "Ringkasan kependudukan, kesehatan, sosial, dan kebencanaan dari laporan mingguan kepala dusun yang telah disetujui.",
+  },
   kontak: {
     title: "Mari Terhubung",
     eyebrow: "Kontak Desa",
     desc: "Punya pertanyaan, ide, atau ingin mengenal desa lebih dekat? Kami senang mendengar dari Anda.",
   },
 };
+
+/** Submenu "Profil Desa" di navigasi utama. */
+export const profileMenu = [
+  { name: "Tentang Desa", path: "profil", icon: "home", desc: "Identitas dan profil desa" },
+  { name: "Sejarah", path: "sejarah", icon: "culture", desc: "Perjalanan desa dari masa ke masa" },
+  { name: "Struktur Pemerintahan", path: "struktur-pemerintahan", icon: "tree", desc: "Perangkat pemerintah desa" },
+  { name: "Data Desa", path: "data-desa", icon: "chart", desc: "Penduduk, stunting, dan indikator lain" },
+];
 
 export type EntryType = "wisata" | "umkm" | "budaya" | "tanaman-obat" | "berita";
 

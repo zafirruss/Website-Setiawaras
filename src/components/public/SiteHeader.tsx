@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Icon from "@/components/Icon";
 import { Brand } from "@/components/public/ui";
-import { menuItems, pageInfo } from "@/lib/site";
+import { menuItems, pageInfo, profileMenu } from "@/lib/site";
 import type { Entry } from "@/lib/queries";
 import { optimizeImage } from "@/lib/utils";
 
@@ -67,6 +67,7 @@ export default function SiteHeader({ location }: { location: string }) {
   }, [query, searchOpen]);
 
   const groups = [
+    { name: "Profil Desa", key: "profil", items: profileMenu },
     { name: "Potensi Desa", key: "potensi", items: menuItems.slice(1, 4) },
     {
       name: "Informasi",
@@ -107,9 +108,6 @@ export default function SiteHeader({ location }: { location: string }) {
           <nav className={mobileOpen ? "nav-open" : ""} aria-label="Navigasi utama">
             <Link className={isHome ? "active" : ""} href="/">
               Beranda
-            </Link>
-            <Link className={page === "profil" || page === "sejarah" ? "active" : ""} href="/profil">
-              Profil Desa
             </Link>
             {groups.map((group) => (
               <div className="nav-dropdown" key={group.key}>
