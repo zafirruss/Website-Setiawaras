@@ -13,7 +13,7 @@ export default function AdminNav({ items }: { items: NavItem[] }) {
       {items.map((item) => {
         const active = item.href === "/admin" ? pathname === "/admin" : pathname === item.href || pathname.startsWith(item.href + "/");
         return (
-          <Link key={item.href} href={item.href} className={active ? "selected" : ""} aria-current={active ? "page" : undefined}>
+          <Link key={item.href} href={item.href} className={active ? "selected" : ""} aria-current={active ? "page" : undefined} title={item.label}>
             <Icon name={item.icon} size={18} />
             {item.label}
           </Link>

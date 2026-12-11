@@ -86,7 +86,7 @@ export default function EvacuationView({
           <div className="evac-route">
             {guide.routeImage && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={optimizeImage(guide.routeImage, 1200)} alt={guide.routeImageAlt || `Peta jalur evakuasi ${guide.hazardType}`} loading="lazy" />
+              <img src={optimizeImage(guide.routeImage, 1200)} alt={guide.routeImageAlt || `Peta jalur evakuasi ${guide.hazardType}`} loading="lazy" decoding="async" />
             )}
             {guide.routeDescription ? (
               <Paragraphs items={paragraphs(guide.routeDescription)} />

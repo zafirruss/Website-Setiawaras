@@ -9,10 +9,8 @@ const securityHeaders = [
 const nextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
-  // Kode ini belum sempat dikompilasi dengan paket asli oleh penyusunnya. Agar build di Vercel tidak
-  // berhenti karena kesalahan tipe kecil, pemeriksaan tipe saat build dimatikan. Jalankan `npm run typecheck`
-  // secara lokal untuk melihat dan memperbaiki peringatan tipe, lalu hapus dua baris ini bila sudah bersih.
-  typescript: { ignoreBuildErrors: true },
+  // Pemeriksaan tipe saat build aktif (typecheck sudah bersih). ESLint belum dikonfigurasi di proyek ini,
+  // jadi dilewati saat build.
   eslint: { ignoreDuringBuilds: true },
   experimental: {
     serverActions: { bodySizeLimit: "2mb" },

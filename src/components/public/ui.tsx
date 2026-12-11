@@ -74,7 +74,7 @@ export function Card({ entry }: { entry: Entry }) {
     <Link className="content-card" href={`/${entry.type}/${entry.id}`}>
       <div className="card-image">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={optimizeImage(entry.image, 700)} alt="" loading="lazy" />
+        <img src={optimizeImage(entry.image, 700)} alt="" loading="lazy" decoding="async" />
         <span className="category-label">{entry.category}</span>
         <span className="image-arrow">
           <Icon name="diagonal" size={20} />

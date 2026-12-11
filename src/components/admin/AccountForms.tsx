@@ -101,10 +101,12 @@ export function ChangePasswordForm({ action }: { action: Action }) {
         </p>
       )}
       {state.ok && <p className="form-success-inline">{state.message}</p>}
-      <button className="button" type="submit" disabled={pending}>
-        {pending ? "Menyimpan…" : "Ganti Password"}
-        <Icon name="check" size={17} />
-      </button>
+      <div className="form-actions">
+        <button className="button" type="submit" disabled={pending}>
+          {pending ? "Menyimpan…" : "Ganti Password"}
+          <Icon name="check" size={17} />
+        </button>
+      </div>
     </form>
   );
 }

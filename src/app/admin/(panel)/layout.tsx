@@ -18,9 +18,9 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     { href: "/admin", label: "Ringkasan", icon: "grid" },
     { href: "/admin/profil", label: "Profil Desa", icon: "home" },
     ...MODULES.map((m) => ({ href: `/admin/${m.key}`, label: m.label, icon: m.icon })),
-    { href: "/admin/kategori", label: "Kategori", icon: "file" },
+    { href: "/admin/kategori", label: "Kategori", icon: "tag" },
     ...(canManageUsers(user.role) ? [{ href: "/admin/users", label: "Akun Pengguna", icon: "users" }] : []),
-    { href: "/admin/pengaturan", label: "Pengaturan & Riwayat", icon: "info" },
+    { href: "/admin/pengaturan", label: "Pengaturan & Riwayat", icon: "settings" },
   ];
   const initials = user.name
     .split(" ")

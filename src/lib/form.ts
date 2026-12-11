@@ -72,7 +72,7 @@ function fieldSchema(f: FieldDef): z.ZodTypeAny {
         (v) => !f.options || v === "" || f.options.some((o) => o.value === v),
         `${label} tidak valid.`,
       );
-      return f.required ? base.min(1, `${label} wajib dipilih.`) : base.transform(blankToNull);
+      return f.required ? base.refine((v) => v !== "", `${label} wajib dipilih.`) : base.transform(blankToNull);
     }
     case "multiselect":
       return z.array(str(label, 60)).max(50, `${label} terlalu banyak.`);

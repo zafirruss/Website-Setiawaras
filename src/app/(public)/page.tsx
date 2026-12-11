@@ -24,7 +24,7 @@ export default async function HomePage() {
     <>
       <section className="home-hero">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="hero-bg" src={optimizeImage(landscape, 1800)} alt="Hamparan sawah hijau, permukiman desa, dan pegunungan di sekitar Desa Setiawaras" />
+        <img className="hero-bg" src={optimizeImage(landscape, 1800)} fetchPriority="high" decoding="async" alt="Hamparan sawah hijau, permukiman desa, dan pegunungan di sekitar Desa Setiawaras" />
         <div className="hero-shade" />
         <div className="container hero-content">
           <span className="hero-pill">
@@ -84,10 +84,10 @@ export default async function HomePage() {
       <section className="container section about-section">
         <div className="about-visual">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="about-main" src={optimizeImage(landscape, 1000)} alt="Persawahan dan rumah warga desa" loading="lazy" />
+          <img className="about-main" src={optimizeImage(landscape, 1000)} alt="Persawahan dan rumah warga desa" loading="lazy" decoding="async" />
           <div className="about-small">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={optimizeImage(landscape, 700)} alt="Suasana kehidupan kampung" style={{ objectPosition: "85% center" }} loading="lazy" />
+            <img src={optimizeImage(landscape, 700)} alt="Suasana kehidupan kampung" style={{ objectPosition: "85% center" }} loading="lazy" decoding="async" />
           </div>
           <div className="about-badge">
             <Icon name="leaf" size={29} />
@@ -172,7 +172,7 @@ export default async function HomePage() {
 
       <section className="culture-banner container">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={optimizeImage(landscape, 1400)} alt="" loading="lazy" />
+        <img src={optimizeImage(landscape, 1400)} alt="" loading="lazy" decoding="async" />
         <div className="culture-overlay" />
         <div>
           <div className="eyebrow">
@@ -269,7 +269,7 @@ export default async function HomePage() {
             {strip.map((p) => (
               <Link key={p.id} href="/galeri">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={optimizeImage(p.image, 700)} alt={p.alt} loading="lazy" />
+                <img src={optimizeImage(p.image, 700)} alt={p.alt} loading="lazy" decoding="async" />
                 <span>
                   {p.category}
                   <Icon name="diagonal" size={19} />

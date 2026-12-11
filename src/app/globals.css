@@ -1,10 +1,9 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=Manrope:wght@400;500;600;650;700;750;800&display=swap");
 @import "tailwindcss";
 
 @theme {
   --color-forest: #2e522d;
   --color-lime: #b7d773;
-  --font-sans: "DM Sans", sans-serif;
+  --font-sans: var(--font-dm), "DM Sans", sans-serif;
 }
 @layer base {
   html {
@@ -12,7 +11,7 @@
     scroll-padding-top: 90px;
   }
   body {
-    font-family: "DM Sans", sans-serif;
+    font-family: var(--font-dm), "DM Sans", sans-serif;
     color: #29472d;
     background: #fff;
     font-size: 14px;
@@ -39,7 +38,7 @@
   h2,
   h3,
   h4 {
-    font-family: "Manrope", sans-serif;
+    font-family: var(--font-manrope), "Manrope", sans-serif;
   }
   h1,
   h2 {
@@ -222,15 +221,15 @@ header {
   flex-shrink: 0;
 }
 .brand > span:last-child {
-  font-family: "Manrope", sans-serif;
+  font-family: var(--font-manrope), "Manrope", sans-serif;
   font-size: 20px;
   font-weight: 800;
   letter-spacing: -0.7px;
 }
 .brand small {
   display: block;
-  font-family: "DM Sans", sans-serif;
-  font-size: 8px;
+  font-family: var(--font-dm), "DM Sans", sans-serif;
+  font-size: 10px;
   font-weight: 450;
   letter-spacing: 0.15px;
   color: #808574;
@@ -400,7 +399,7 @@ header {
   border: 1px solid #d9e8c150;
   background: #c3dba00c;
   border-radius: 20px;
-  font-size: 9px;
+  font-size: 10.5px;
   font-weight: 500;
   letter-spacing: 1.6px;
 }
@@ -462,7 +461,7 @@ header {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 9px;
+  font-size: 10.5px;
   color: #d7e0ce;
   margin-top: 48px;
   letter-spacing: 0.3px;
@@ -477,7 +476,7 @@ header {
   position: absolute;
   right: 24px;
   top: 47%;
-  font-size: 9px;
+  font-size: 10.5px;
   letter-spacing: 3px;
   writing-mode: vertical-rl;
   color: #edf3ddcc;
@@ -604,7 +603,7 @@ header {
   white-space: nowrap;
 }
 .quick-item small {
-  font-size: 8px;
+  font-size: 10px;
   color: #919686;
   margin-top: 5px;
   white-space: nowrap;
@@ -767,7 +766,7 @@ header {
   color: #46613b;
   padding: 5px 10px;
   border-radius: 4px;
-  font-size: 9px;
+  font-size: 10.5px;
   font-weight: 550;
 }
 .image-arrow {
@@ -790,7 +789,7 @@ header {
   align-items: center;
   gap: 5px;
   color: #8c9580;
-  font-size: 9px;
+  font-size: 10.5px;
   margin-bottom: 9px;
 }
 .card-body h3 {
@@ -818,7 +817,7 @@ header {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  font-size: 9px;
+  font-size: 10.5px;
   margin-top: 27px;
   text-align: center;
 }
@@ -903,7 +902,7 @@ header {
   color: #4d7337;
 }
 .small-tag {
-  font-size: 9px;
+  font-size: 10.5px;
   letter-spacing: 1.6px;
   font-weight: 600;
 }
@@ -1018,7 +1017,7 @@ header {
 }
 .visit-cta .eyebrow {
   margin-bottom: 10px;
-  font-size: 9px;
+  font-size: 10.5px;
 }
 .visit-cta h2 {
   font-size: 27px;
@@ -1061,7 +1060,7 @@ footer {
   align-items: center;
   gap: 7px;
   color: #d6e4bf;
-  font-size: 9px;
+  font-size: 10.5px;
   margin-top: 20px;
   border: 1px solid #a6c47c4d;
   padding: 6px 10px;
@@ -1095,7 +1094,7 @@ footer h4 {
   margin-block: 10px 17px;
 }
 .footer-contact .footer-admin {
-  font-size: 9px !important;
+  font-size: 10.5px !important;
   color: #c5dc9f !important;
 }
 .footer-bottom {
@@ -1106,7 +1105,7 @@ footer h4 {
   gap: 20px;
   padding-block: 21px;
   color: #b8c7ab;
-  font-size: 8px;
+  font-size: 10px;
 }
 .footer-bottom a {
   display: inline-flex;
@@ -1512,7 +1511,7 @@ footer h4 {
   gap: 7px;
 }
 .gallery-grid small {
-  font-size: 9px;
+  font-size: 10.5px;
   letter-spacing: 1px;
   text-transform: uppercase;
 }
@@ -1628,7 +1627,7 @@ footer h4 {
 .evac-steps b {
   color: #99b26e;
   font-size: 21px;
-  font-family: "Manrope", sans-serif;
+  font-family: var(--font-manrope), "Manrope", sans-serif;
 }
 .evac-steps p {
   font-size: 12px;
@@ -1664,7 +1663,7 @@ footer h4 {
   padding: 3px 8px;
 }
 .map-pattern small {
-  font-size: 8px;
+  font-size: 10px;
   letter-spacing: 1.7px;
   background: #31532e;
   color: white;
@@ -1901,7 +1900,7 @@ footer h4 {
   border-radius: 5px;
 }
 .search-results small {
-  font-size: 9px;
+  font-size: 10.5px;
   color: #8a9876;
   display: block;
   margin-bottom: 4px;
@@ -2010,14 +2009,14 @@ footer h4 {
   font-size: 17px;
 }
 .admin-sidebar .brand small {
-  font-size: 6px;
+  font-size: 9px;
 }
 .admin-sidebar .brand-mark {
   width: 36px;
   height: 36px;
 }
 .admin-sidebar-label {
-  font-size: 8px;
+  font-size: 10px;
   letter-spacing: 2px;
   color: #a4ad96;
   margin-block: 40px 15px;
@@ -2055,7 +2054,7 @@ footer h4 {
 }
 .admin-sidebar-bottom .small-tag {
   color: #8ba264;
-  font-size: 8px;
+  font-size: 10px;
 }
 .admin-sidebar-bottom p {
   font-size: 10px;
@@ -2122,7 +2121,7 @@ footer h4 {
   margin-top: 9px;
 }
 .admin-heading .eyebrow {
-  font-size: 8px;
+  font-size: 10px;
   margin-bottom: 10px;
 }
 .admin-demo-banner {
@@ -2166,12 +2165,12 @@ footer h4 {
 }
 .admin-stats strong {
   display: block;
-  font-family: "Manrope", sans-serif;
+  font-family: var(--font-manrope), "Manrope", sans-serif;
   font-size: 31px;
   margin-block: 10px 4px;
 }
 .admin-stats small {
-  font-size: 9px;
+  font-size: 10.5px;
   color: #a4ae97;
 }
 .admin-panel {
@@ -2234,7 +2233,7 @@ td small {
   display: block;
   margin-top: 5px;
   color: #a0ab91;
-  font-size: 9px;
+  font-size: 10.5px;
 }
 .table-actions {
   display: flex;
@@ -2252,7 +2251,7 @@ td small {
   background: #f4f1df;
   border-radius: 5px;
   color: #998957;
-  font-size: 9px;
+  font-size: 10.5px;
 }
 .status-badge.published {
   background: #eaf2df;
@@ -2266,7 +2265,7 @@ td small {
 }
 .table-footer {
   color: #97a288;
-  font-size: 9px;
+  font-size: 10.5px;
   padding-top: 20px;
 }
 .edit-modal {
@@ -2315,7 +2314,7 @@ td small {
 .admin-profile-form {
   max-width: 780px;
 }
-.admin-profile-form .button {
+.admin-profile-form > .button {
   margin-top: 25px;
 }
 .settings-panel h3 {
@@ -2384,7 +2383,7 @@ td small {
     height: 39px;
   }
   .brand small {
-    font-size: 7px;
+    font-size: 10px;
   }
   .header-actions .button {
     padding-inline: 13px;
@@ -2449,7 +2448,7 @@ td small {
     height: 46px;
   }
   .quick-item small {
-    font-size: 7px;
+    font-size: 10px;
   }
   .about-section {
     gap: 40px;
@@ -2466,7 +2465,7 @@ td small {
   }
   .about-badge span,
   .about-badge strong {
-    font-size: 9px;
+    font-size: 10.5px;
   }
   .about-visual {
     height: 360px;
@@ -2485,7 +2484,7 @@ td small {
     gap: 10px;
   }
   .about-values > span {
-    font-size: 9px;
+    font-size: 10.5px;
   }
   .card-grid {
     gap: 17px;
@@ -2506,7 +2505,7 @@ td small {
     font-size: 27px;
   }
   .small-tag {
-    font-size: 8px;
+    font-size: 10px;
   }
   .gallery-strip a {
     height: 190px;
@@ -2540,7 +2539,7 @@ td small {
     margin-bottom: 0;
   }
   .footer-bottom {
-    font-size: 7px;
+    font-size: 10px;
     gap: 15px;
     flex-wrap: wrap;
   }
@@ -2595,7 +2594,7 @@ td small {
     width: calc(100% - 40px);
   }
   .topbar {
-    font-size: 8px;
+    font-size: 10px;
   }
   .topbar-inner {
     height: 29px;
@@ -2620,7 +2619,7 @@ td small {
     font-size: 18px;
   }
   .brand small {
-    font-size: 7px;
+    font-size: 10px;
   }
   .brand-mark {
     width: 39px;
@@ -2674,7 +2673,7 @@ td small {
     padding: 10px;
   }
   .dropdown-panel small {
-    font-size: 9px;
+    font-size: 10.5px;
   }
   .mobile-menu {
     display: flex;
@@ -2700,7 +2699,7 @@ td small {
     padding-block: 65px;
   }
   .hero-pill {
-    font-size: 7px;
+    font-size: 10px;
     letter-spacing: 1.1px;
     padding: 7px 10px;
   }
@@ -2736,7 +2735,7 @@ td small {
     height: 27px;
   }
   .hero-caption {
-    font-size: 8px;
+    font-size: 10px;
     margin-top: 40px;
   }
   .hero-side-label {
@@ -2757,7 +2756,7 @@ td small {
     font-size: 10px;
   }
   .quick-item small {
-    font-size: 7px;
+    font-size: 10px;
   }
   .about-section {
     grid-template-columns: 1fr;
@@ -2802,7 +2801,7 @@ td small {
     font-size: 11px;
   }
   .eyebrow {
-    font-size: 9px;
+    font-size: 10.5px;
     margin-bottom: 12px;
     letter-spacing: 1.4px;
   }
@@ -2849,7 +2848,7 @@ td small {
     padding-block: 55px;
   }
   .section-footnote {
-    font-size: 8px;
+    font-size: 10px;
     line-height: 1.7;
   }
   .culture-banner {
@@ -2868,7 +2867,7 @@ td small {
     font-size: 11px;
   }
   .culture-banner .eyebrow {
-    font-size: 8px;
+    font-size: 10px;
   }
   .care-section {
     grid-template-columns: 1fr;
@@ -2886,7 +2885,7 @@ td small {
     max-width: 300px;
   }
   .care-card .small-tag {
-    font-size: 8px;
+    font-size: 10px;
   }
   .care-decoration {
     right: -5px;
@@ -2957,14 +2956,14 @@ td small {
     align-items: flex-start;
     flex-direction: column;
     gap: 9px;
-    font-size: 8px;
+    font-size: 10px;
     padding-block: 20px;
   }
   .page-hero {
     padding-bottom: 40px;
   }
   .breadcrumb {
-    font-size: 9px;
+    font-size: 10.5px;
     margin-bottom: 30px;
     gap: 9px;
   }
@@ -3066,7 +3065,7 @@ td small {
     font-size: 11px;
   }
   .gallery-grid small {
-    font-size: 8px;
+    font-size: 10px;
   }
   .gallery-grid svg {
     width: 16px;
@@ -3147,7 +3146,7 @@ td small {
     font-size: 11px;
   }
   .search-results small {
-    font-size: 8px;
+    font-size: 10px;
   }
   .search-modal .search-field input {
     font-size: 11px;
@@ -3209,7 +3208,7 @@ td small {
   }
   .admin-top {
     padding: 15px;
-    font-size: 9px;
+    font-size: 10.5px;
     gap: 10px;
   }
   .admin-top > div {
@@ -3219,7 +3218,7 @@ td small {
   .avatar {
     width: 28px;
     height: 28px;
-    font-size: 9px;
+    font-size: 10.5px;
   }
   .admin-content {
     padding: 25px 15px;
@@ -3241,7 +3240,7 @@ td small {
   }
   .admin-demo-banner {
     padding: 12px;
-    font-size: 9px;
+    font-size: 10.5px;
     align-items: flex-start;
     gap: 9px;
   }
@@ -3255,7 +3254,7 @@ td small {
     padding: 15px 12px;
   }
   .admin-stats span {
-    font-size: 8px;
+    font-size: 10px;
     gap: 5px;
   }
   .admin-stats span svg {
@@ -3265,7 +3264,7 @@ td small {
     font-size: 27px;
   }
   .admin-stats small {
-    font-size: 7px;
+    font-size: 10px;
   }
   .admin-panel {
     padding: 15px;
@@ -3281,7 +3280,7 @@ td small {
     font-size: 10px;
   }
   .panel-heading .button {
-    font-size: 9px;
+    font-size: 10.5px;
     padding-inline: 12px;
   }
   .admin-gallery {
@@ -3496,7 +3495,7 @@ td small {
 }
 .login-card .small-tag {
   color: #8ba264;
-  font-size: 9px;
+  font-size: 10.5px;
   margin-top: 10px;
 }
 .login-card h1 {
@@ -3675,5 +3674,123 @@ td .inline-form {
 @media (max-width: 760px) {
   .repeater-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ── Penyesuaian tampilan admin (keterbacaan & perataan) ── */
+@media (min-width: 761px) {
+  .admin-sidebar nav button,
+  .admin-sidebar nav a {
+    font-size: 13px;
+    padding: 11px 12px;
+  }
+  .admin-sidebar-label,
+  .admin-sidebar-bottom .small-tag {
+    font-size: 10px;
+  }
+  .admin-sidebar .brand small {
+    font-size: 10px;
+  }
+  .admin-sidebar-bottom p,
+  .admin-sidebar-bottom .text-link {
+    font-size: 12px;
+  }
+  .admin-top {
+    font-size: 12px;
+  }
+}
+.field-help {
+  display: block;
+  font-size: 11.5px;
+}
+.field-label {
+  font-size: 13px;
+}
+.image-actions .button,
+.repeater .button {
+  margin-top: 0;
+  min-height: 44px;
+}
+.image-actions input[type="url"] {
+  min-height: 44px;
+}
+.inline-form input,
+.inline-form .button {
+  height: 40px;
+  min-height: 40px;
+}
+.inline-form input {
+  font-size: 12px;
+}
+.form-actions .button {
+  margin-top: 0;
+}
+@media (max-width: 760px) {
+  .image-actions .button {
+    width: 100%;
+    justify-content: center;
+  }
+  .image-actions input[type="url"] {
+    min-width: 0;
+    width: 100%;
+  }
+  td .inline-form {
+    flex-wrap: wrap;
+  }
+}
+
+/* ── Penyesuaian layar sempit (situs publik) ── */
+.topbar-inner {
+  gap: 12px;
+}
+@media (max-width: 420px) {
+  .topbar-inner > span:first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .topbar-inner > div {
+    flex-shrink: 0;
+  }
+  .quick-item small {
+    display: none;
+  }
+}
+
+/* ── Performa: render bagian bawah halaman hanya saat mendekati layar ── */
+.about-section,
+.potential-section,
+.umkm-section,
+.culture-banner,
+.care-section,
+.news-section,
+.gallery-preview,
+.visit-cta,
+footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 700px;
+}
+.hero-bg {
+  transform: translateZ(0);
+}
+.page-loading {
+  min-height: 60vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 18vh;
+}
+.page-loading span {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid #e3e8d9;
+  border-top-color: #31532e;
+  animation: page-spin 0.7s linear infinite;
+}
+@keyframes page-spin {
+  to {
+    transform: rotate(360deg);
   }
 }

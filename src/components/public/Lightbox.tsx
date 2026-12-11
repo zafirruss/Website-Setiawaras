@@ -65,7 +65,7 @@ export function GalleryGrid({ photos }: { photos: (Photo & { id: string; categor
         {shown.map((p) => (
           <button key={p.id} onClick={() => setActive(p)}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={optimizeImage(p.image, 700)} alt={p.alt} loading="lazy" />
+            <img src={optimizeImage(p.image, 700)} alt={p.alt} loading="lazy" decoding="async" />
             <span>
               <small>{p.category}</small>
               <strong>{p.title}</strong>
