@@ -4508,3 +4508,225 @@ tr.row-warning td {
     display: none;
   }
 }
+
+/* Struktur pemerintahan */
+.official-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  background: #fff;
+  border: 1px solid #e3e8da;
+  border-radius: 12px;
+  padding: 12px 14px;
+  min-width: 190px;
+  max-width: 240px;
+}
+.official-card img,
+.official-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.official-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #eaf2df;
+  color: #31532e;
+  font-weight: 800;
+  font-family: var(--font-manrope), "Manrope", sans-serif;
+}
+.official-card strong {
+  display: block;
+  color: #29472d;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.official-card small {
+  display: block;
+  color: #7a846c;
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+.official-card .official-position {
+  color: #4f7f2f;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  font-size: 9.5px;
+}
+.official-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4px;
+}
+.official-contact a {
+  font-size: 10.5px;
+  color: #31532e;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  word-break: break-all;
+}
+/* Bagan pohon desktop (pola "CSS tree" murni) */
+.org-tree {
+  overflow-x: auto;
+  padding-bottom: 20px;
+}
+.org-tree ul {
+  display: flex;
+  justify-content: center;
+  padding-top: 24px;
+  position: relative;
+}
+.org-tree > ul {
+  padding-top: 0;
+}
+.org-tree li {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  padding: 24px 8px 0;
+}
+.org-tree li::before,
+.org-tree li::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 50%;
+  width: 50%;
+  height: 24px;
+  border-top: 2px solid #cfd9bf;
+}
+.org-tree li::after {
+  right: auto;
+  left: 50%;
+  border-left: 2px solid #cfd9bf;
+}
+.org-tree li:only-child::before,
+.org-tree li:only-child::after {
+  display: none;
+}
+.org-tree li:only-child {
+  padding-top: 0;
+}
+.org-tree li:first-child::before,
+.org-tree li:last-child::after {
+  border: 0 none;
+}
+.org-tree li:last-child::before {
+  border-right: 2px solid #cfd9bf;
+  border-radius: 0 6px 0 0;
+}
+.org-tree li:first-child::after {
+  border-radius: 6px 0 0 0;
+}
+.org-tree ul ul::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 24px;
+  border-left: 2px solid #cfd9bf;
+}
+/* Daftar bertingkat ponsel */
+.org-list {
+  display: none;
+}
+.org-list ul {
+  padding-left: 18px;
+  border-left: 2px solid #e3e8da;
+  margin-left: 20px;
+}
+.org-list li {
+  list-style: none;
+  margin-top: 10px;
+}
+.org-list summary {
+  list-style: none;
+  cursor: pointer;
+}
+.org-list summary::-webkit-details-marker {
+  display: none;
+}
+.org-list .official-card {
+  max-width: none;
+}
+.org-count {
+  display: inline-block;
+  font-size: 10.5px;
+  color: #4f7f2f;
+  margin: 4px 0 0 14px;
+}
+.org-count::before {
+  content: "▸ ";
+}
+details[open] > summary .org-count::before {
+  content: "▾ ";
+}
+.org-others {
+  margin-top: 50px;
+}
+.org-others h2 {
+  text-align: center;
+  margin-bottom: 20px;
+  font-size: 22px;
+}
+/* Admin: pratinjau pohon */
+.admin-tree,
+.admin-tree ul {
+  list-style: none;
+}
+.admin-tree ul {
+  margin-left: 22px;
+  border-left: 2px solid #edf0e6;
+  padding-left: 14px;
+}
+.admin-tree-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border: 1px solid #edf0e6;
+  border-radius: 8px;
+  margin-top: 8px;
+}
+.admin-tree-row > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.admin-tree-row strong {
+  display: block;
+  font-size: 12px;
+  color: #46623c;
+}
+.admin-tree-row small {
+  font-size: 11px;
+  color: #8d997c;
+}
+@media (max-width: 980px) {
+  .org-tree {
+    display: none;
+  }
+  .org-list {
+    display: block;
+  }
+}
+@media print {
+  .org-tree {
+    display: block !important;
+    overflow: visible;
+  }
+  .org-list {
+    display: none !important;
+  }
+  .official-card {
+    break-inside: avoid;
+  }
+}

@@ -8,7 +8,7 @@ Acuan: `PROMPT_Fitur_Laporan_Dusun.md`. Berkas ini diperbarui di akhir setiap fa
 - [x] Fase 2: master data (Dusun, Indikator)
 - [x] Fase 3: laporan mingguan
 - [x] Fase 4: statistik dan dashboard publik real-time
-- [ ] Fase 5: struktur pemerintahan
+- [x] Fase 5: struktur pemerintahan
 - [ ] Fase 6: rekap, ekspor CSV, koreksi penduduk, data contoh, tes, dokumentasi
 
 ## Langkah database (belum dijalankan, menunggu konfirmasi)
@@ -48,3 +48,7 @@ Acuan: `PROMPT_Fitur_Laporan_Dusun.md`. Berkas ini diperbarui di akhir setiap fa
   dan titik tren minggu itu dikosongkan, agar jumlah kasus tidak bisa dihitung balik dari persentase.
 - Penduduk hanya dihitung untuk dusun yang punya tanggal data awal; cakupannya ditampilkan.
 - Grafik tren: tiga grafik SVG satu seri (tanpa dua sumbu Y), crosshair + tooltip (hover/keyboard), tabel alternatif.
+- Struktur: utilitas pohon murni di `src/lib/officials.ts` (cegah siklus, kedalaman maks 6). Di publik, bawahan dari
+  jabatan yang belum terbit naik ke leluhur terbit terdekat. Akar selain Kepala Desa tampil sebagai "Lembaga lain".
+  Menghapus jabatan (harus diarsipkan dulu) memindahkan bawahannya ke atasan jabatan itu.
+- Seed kerangka jabatan hanya bila tabel kosong; jabatan Kepala Dusun ditambahkan untuk dusun yang belum punya.

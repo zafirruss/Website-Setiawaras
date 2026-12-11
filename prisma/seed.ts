@@ -10,7 +10,7 @@
 import { PrismaClient, type CategoryType } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { entries, landscape } from "./demo-data";
-import { seedIndicators } from "./seed-reports";
+import { seedDemoReports, seedIndicators, seedOfficials } from "./seed-reports";
 
 const prisma = new PrismaClient();
 
@@ -133,6 +133,12 @@ async function main() {
 
   // ── Indikator laporan mingguan bawaan ──
   await seedIndicators(prisma);
+
+  // ── DATA CONTOH laporan dusun (opsional, SEED_DEMO_REPORTS=true) ──
+  if (process.env.SEED_DEMO_REPORTS === "true") await seedDemoReports(prisma, admin?.id ?? null);
+
+  // ── Kerangka struktur pemerintahan (DRAFT, tanpa nama asli) ──
+  await seedOfficials(prisma);
 
   // ── Contoh konten (opsional) ──
   if (demo) {
