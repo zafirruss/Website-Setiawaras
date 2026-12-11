@@ -8,7 +8,7 @@ import { ImageField, MediaField } from "@/components/admin/UploadFields";
 import Repeater from "@/components/admin/Repeater";
 import type { FieldDef, FieldOption } from "@/lib/modules";
 import type { ActionState } from "@/lib/types";
-import { canPublish } from "@/lib/permissions";
+import { can } from "@/lib/permissions";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -32,7 +32,7 @@ const STATUS_LABEL: Record<Status, string> = { DRAFT: "Draft (belum tampil di we
 export default function AdminForm({ fields, initial, action, hidden, role, options, media, status, cancelHref, intro, safety, submitLabel }: Props) {
   const [state, dispatch, pending] = useActionState(action, {} as ActionState);
   const errors = state.fieldErrors ?? {};
-  const publisher = canPublish(role);
+  const publisher = can(role, "content.publish");
   const today = new Date().toISOString().slice(0, 10);
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -236,7 +236,7 @@ export default function AdminForm({ fields, initial, action, hidden, role, optio
             </option>
           ))}
         </select>
-        {!publisher && <small className="field-help">Sebagai Editor, Anda menyimpan draft. Admin yang menerbitkan setelah konten diperiksa.</small>}
+        {!publisher && <small className="field-help">Sebagai Perangkat Desa, Anda menyimpan draft. Operator Desa atau Kepala Desa yang menerbitkan setelah konten diperiksa.</small>}
       </label>
       {state.error && (
         <p className="form-error" role="alert">

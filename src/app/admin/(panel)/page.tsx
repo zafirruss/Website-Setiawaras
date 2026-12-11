@@ -3,7 +3,7 @@ import Icon from "@/components/Icon";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { MODULES, type ModuleConfig } from "@/lib/modules";
-import { hasRole } from "@/lib/permissions";
+import { can } from "@/lib/permissions";
 import { formatDateTime } from "@/lib/utils";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -18,7 +18,7 @@ async function countByStatus(mod: ModuleConfig): Promise<Record<string, number>>
 export default async function DashboardPage() {
   const user = await requireUser();
   const counts = await Promise.all(MODULES.map(countByStatus));
-  const logs = hasRole(user.role, "ADMIN")
+  const logs = can(user.role, "audit.view")
     ? await prisma.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 8 })
     : [];
 

@@ -4,7 +4,7 @@ import ConfirmAction from "@/components/admin/ConfirmAction";
 import { createCategory, deleteCategory } from "@/actions/admin";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
-import { canDelete } from "@/lib/permissions";
+import { can } from "@/lib/permissions";
 
 export const metadata: Metadata = { title: "Kategori" };
 
@@ -15,8 +15,8 @@ const GROUPS = [
 ] as const;
 
 export default async function CategoriesPage() {
-  const user = await requireUser();
-  const manage = canDelete(user.role);
+  const user = await requireUser("content.edit");
+  const manage = can(user.role, "content.publish");
   const categories = await prisma.contentCategory.findMany({
     orderBy: { name: "asc" },
     include: { _count: { select: { cultureArticles: true, umkms: true, tourismPlaces: true } } },
@@ -30,7 +30,7 @@ export default async function CategoriesPage() {
             PENGATURAN KONTEN
           </div>
           <h1>Kategori</h1>
-          <p>Kategori dipakai sebagai filter di halaman publik. {manage ? "" : "Hanya Admin yang dapat mengubah kategori."}</p>
+          <p>Kategori dipakai sebagai filter di halaman publik. {manage ? "" : "Hanya Operator Desa, Kepala Desa, dan Super Admin yang dapat mengubah kategori."}</p>
         </div>
       </div>
       {GROUPS.map((g) => (

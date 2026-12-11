@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 /** Pratinjau konten (termasuk draft) untuk admin sebelum diterbitkan (ADM-11). */
 export default async function PreviewPage({ params }: { params: Promise<{ module: string; id: string }> }) {
-  await requireUser();
+  await requireUser("content.edit");
   const { module, id } = await params;
 
   const banner = (

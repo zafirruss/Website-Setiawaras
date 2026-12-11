@@ -16,7 +16,7 @@ const INCLUDE: Record<string, any> = {
 };
 
 export default async function EditContentPage({ params }: { params: Promise<{ module: string; id: string }> }) {
-  const user = await requireUser();
+  const user = await requireUser("content.edit");
   const { module, id } = await params;
   const mod = getModule(module);
   if (!mod) notFound();

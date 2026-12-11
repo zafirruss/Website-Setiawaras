@@ -3794,3 +3794,152 @@ footer {
     transform: rotate(360deg);
   }
 }
+
+/* ───────────── Peran, laporan dusun, data desa, struktur pemerintahan ───────────── */
+.admin-nav-entry {
+  display: contents;
+}
+.admin-nav-section {
+  display: block;
+  font-size: 9.5px;
+  letter-spacing: 1.6px;
+  color: #a4ad96;
+  margin: 16px 0 4px;
+  padding-left: 12px;
+}
+.nav-badge {
+  margin-left: auto;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: #b9da78;
+  color: #284b28;
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.admin-sidebar nav a.selected .nav-badge {
+  background: #fff;
+}
+.status-badge.pending {
+  background: #eef3fa;
+  color: #4f6d8f;
+  border-color: #d8e2ee;
+}
+.status-badge.revision {
+  background: #fbf1e3;
+  color: #9a6a2b;
+  border-color: #efdcbf;
+}
+.status-badge.rejected {
+  background: #f9eee8;
+  color: #a04236;
+  border-color: #f0d8cf;
+}
+.password-generator {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+.password-generator input {
+  flex: 1;
+  min-width: 0;
+}
+.password-generator .button {
+  min-height: 0;
+  gap: 8px;
+  font-size: 11px;
+  padding: 8px 12px;
+}
+.row-details {
+  position: relative;
+}
+.row-details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.row-details > summary::-webkit-details-marker {
+  display: none;
+}
+.row-details[open] > summary {
+  font-weight: 700;
+}
+.row-details-body {
+  white-space: normal;
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid #e3e8da;
+  border-radius: 8px;
+  background: #fbfcf8;
+  min-width: min(560px, 80vw);
+}
+.table-actions-wrap {
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.staff-login-box {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 28px;
+  padding: 18px 20px;
+  border: 1px solid #e2e6d5;
+  border-radius: 10px;
+  background: #f5f7ee;
+}
+.staff-login-box > div {
+  flex: 1;
+  min-width: 0;
+}
+.staff-login-box strong {
+  display: block;
+  color: #31532e;
+  font-size: 13px;
+}
+.staff-login-box small {
+  display: block;
+  color: #7a846c;
+  font-size: 11px;
+  margin-top: 4px;
+  line-height: 1.6;
+}
+.staff-login-box .round-icon {
+  flex-shrink: 0;
+}
+.login-card-links {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+@media (max-width: 760px) {
+  .staff-login-box {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .staff-login-box .button {
+    width: 100%;
+  }
+  .password-generator {
+    flex-direction: column;
+  }
+  .admin-nav-section {
+    display: none;
+  }
+  .nav-badge {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    min-width: 16px;
+    height: 16px;
+    font-size: 9px;
+    padding: 0 4px;
+  }
+  .admin-sidebar nav a {
+    position: relative;
+  }
+}

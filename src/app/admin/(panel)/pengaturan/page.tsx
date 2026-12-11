@@ -4,15 +4,15 @@ import { ChangePasswordForm } from "@/components/admin/AccountForms";
 import { changeOwnPassword } from "@/actions/admin";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
-import { canExport, hasRole } from "@/lib/permissions";
+import { can } from "@/lib/permissions";
 import { cloudinaryConfigured } from "@/lib/cloudinary";
 import { formatDateTime } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Pengaturan & Riwayat" };
 
 export default async function SettingsPage() {
-  const user = await requireUser();
-  const logs = hasRole(user.role, "ADMIN") ? await prisma.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 60 }) : [];
+  const user = await requireUser("content.edit");
+  const logs = can(user.role, "audit.view") ? await prisma.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 60 }) : [];
   const storageOk = cloudinaryConfigured();
   return (
     <>
@@ -40,7 +40,7 @@ export default async function SettingsPage() {
         </p>
       </div>
 
-      {canExport(user.role) && (
+      {can(user.role, "backup.export") && (
         <div className="admin-panel settings-panel" style={{ marginTop: 24 }}>
           <h2>Cadangan Data</h2>
           <p>

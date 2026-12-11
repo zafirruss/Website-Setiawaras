@@ -9,7 +9,7 @@ import { PROFILE_FIELDS } from "@/lib/modules";
 export const metadata: Metadata = { title: "Profil Desa" };
 
 export default async function ProfileAdminPage() {
-  const user = await requireUser();
+  const user = await requireUser("content.edit");
   const profile = await prisma.villageProfile.findFirst();
   return (
     <>

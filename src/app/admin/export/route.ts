@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { requireUser } from "@/lib/auth";
+import { userWith } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { audit } from "@/lib/audit";
 
@@ -8,7 +8,8 @@ export const dynamic = "force-dynamic";
 
 /** Ekspor data (PRD 13.3 backup dasar). Hash password tidak pernah disertakan. */
 export async function GET(request: Request) {
-  const user = await requireUser("ADMIN");
+  const user = await userWith("backup.export");
+  if (!user) return NextResponse.json({ error: "Tidak diizinkan." }, { status: 403 });
   const only = new URL(request.url).searchParams.get("modul");
 
   const all = {
@@ -24,7 +25,14 @@ export async function GET(request: Request) {
     medicinalPlant: () => prisma.medicinalPlant.findMany({ include: { healthIssues: true } }),
     disasterGuide: () => prisma.disasterGuide.findMany({ include: { assemblyPoints: true } }),
     adminUser: () =>
-      prisma.adminUser.findMany({ select: { id: true, name: true, email: true, role: true, isActive: true, createdAt: true, lastLoginAt: true } }),
+      prisma.adminUser.findMany({
+        select: { id: true, name: true, email: true, role: true, dusunId: true, isActive: true, createdAt: true, lastLoginAt: true },
+      }),
+    dusun: () => prisma.dusun.findMany(),
+    indicator: () => prisma.indicator.findMany(),
+    weeklyReport: () => prisma.weeklyReport.findMany({ include: { values: true } }),
+    populationAdjustment: () => prisma.populationAdjustment.findMany(),
+    villageOfficial: () => prisma.villageOfficial.findMany(),
     auditLog: () => prisma.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 2000 }),
   } as const;
 

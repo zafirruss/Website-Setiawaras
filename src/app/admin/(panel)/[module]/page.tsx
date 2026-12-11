@@ -6,7 +6,7 @@ import { changeStatus, deleteContent } from "@/actions/content";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { getModule } from "@/lib/modules";
-import { canDelete } from "@/lib/permissions";
+import { can } from "@/lib/permissions";
 import { formatDate } from "@/lib/utils";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -26,7 +26,7 @@ export default async function ModuleListPage({
   params: Promise<{ module: string }>;
   searchParams: Promise<{ q?: string; status?: string; page?: string }>;
 }) {
-  const user = await requireUser();
+  const user = await requireUser("content.edit");
   const mod = getModule((await params).module);
   if (!mod) notFound();
   const sp = await searchParams;
@@ -50,7 +50,8 @@ export default async function ModuleListPage({
     delegate.count({ where }),
   ]);
   const pages = Math.max(1, Math.ceil(total / PAGE));
-  const mayDelete = canDelete(user.role);
+  const mayArchive = can(user.role, "content.publish");
+  const mayDelete = can(user.role, "content.delete");
   const previewable = Boolean(mod.publicPath) && mod.key !== "galeri";
   const qs = (p: number) => {
     const s = new URLSearchParams();
@@ -140,7 +141,7 @@ export default async function ModuleListPage({
                             <Icon name="search" size={17} />
                           </Link>
                         )}
-                        {mayDelete && r.status !== "ARCHIVED" && (
+                        {mayArchive && r.status !== "ARCHIVED" && (
                           <ConfirmAction
                             action={changeStatus}
                             fields={{ _module: mod.key, _id: r.id, _to: "ARCHIVED" }}
@@ -151,7 +152,7 @@ export default async function ModuleListPage({
                             confirmText="Ya, Arsipkan"
                           />
                         )}
-                        {mayDelete && r.status === "ARCHIVED" && (
+                        {mayArchive && r.status === "ARCHIVED" && (
                           <>
                             <ConfirmAction
                               action={changeStatus}
@@ -162,6 +163,7 @@ export default async function ModuleListPage({
                               message="Konten kembali menjadi draft dan belum tampil di website sampai diterbitkan."
                               confirmText="Ya, Pulihkan"
                             />
+                            {mayDelete && (
                             <ConfirmAction
                               action={deleteContent}
                               fields={{ _module: mod.key, _id: r.id }}
@@ -171,6 +173,7 @@ export default async function ModuleListPage({
                               message="Tindakan ini tidak dapat dibatalkan. Pastikan Anda sudah memiliki cadangan bila diperlukan."
                               confirmText="Ya, Hapus"
                             />
+                            )}
                           </>
                         )}
                       </div>

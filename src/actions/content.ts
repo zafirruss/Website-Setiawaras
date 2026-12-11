@@ -9,7 +9,7 @@ import { audit } from "@/lib/audit";
 import { getModule, PROFILE_FIELDS, type ModuleConfig } from "@/lib/modules";
 import { parseFields } from "@/lib/form";
 import { checkPublishable } from "@/lib/publish";
-import { canPublish } from "@/lib/permissions";
+import { can } from "@/lib/permissions";
 import { slugify } from "@/lib/utils";
 import type { ActionState } from "@/lib/types";
 
@@ -73,7 +73,7 @@ function friendlyError(error: unknown): string {
 }
 
 export async function saveContent(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  const user = await requireUser();
+  const user = await requireUser("content.edit");
   const mod = getModule(String(fd.get("_module") ?? ""));
   if (!mod) return { error: "Modul tidak dikenal." };
 
@@ -90,11 +90,11 @@ export async function saveContent(_prev: ActionState, fd: FormData): Promise<Act
   const requested = String(fd.get("status") ?? "DRAFT") as Status;
   let status: Status = STATUSES.includes(requested) ? requested : "DRAFT";
   let notice = "";
-  if (!canPublish(user.role)) {
+  if (!can(user.role, "content.publish")) {
     status = existing ? existing.status : "DRAFT";
     if (mod.requiresVerification && existing?.status === "PUBLISHED") {
       status = "DRAFT";
-      notice = " Karena diubah oleh Editor, konten ini kembali menjadi draft dan perlu diverifikasi ulang Admin.";
+      notice = " Karena diubah oleh Perangkat Desa, konten ini kembali menjadi draft dan perlu diverifikasi ulang sebelum diterbitkan.";
     }
   }
   if (status === "PUBLISHED") {
@@ -181,9 +181,9 @@ export async function saveContent(_prev: ActionState, fd: FormData): Promise<Act
   return { ok: true };
 }
 
-/** Arsipkan / pulihkan (soft delete). Hanya Admin ke atas. */
+/** Arsipkan / pulihkan (soft delete). Butuh hak menerbitkan. */
 export async function changeStatus(fd: FormData): Promise<void> {
-  const user = await requireUser("ADMIN");
+  const user = await requireUser("content.publish");
   const mod = getModule(String(fd.get("_module") ?? ""));
   const id = String(fd.get("_id") ?? "");
   const to = String(fd.get("_to") ?? "");
@@ -203,9 +203,9 @@ export async function changeStatus(fd: FormData): Promise<void> {
   toast(`/admin/${mod!.key}`, to === "ARCHIVED" ? "Konten diarsipkan dan disembunyikan dari website." : "Konten dipulihkan sebagai draft.");
 }
 
-/** Penghapusan permanen dibatasi: hanya Admin, dan hanya untuk konten yang sudah diarsipkan. */
+/** Penghapusan permanen dibatasi: Super Admin/Kepala Desa, dan hanya untuk konten yang sudah diarsipkan. */
 export async function deleteContent(fd: FormData): Promise<void> {
-  const user = await requireUser("ADMIN");
+  const user = await requireUser("content.delete");
   const mod = getModule(String(fd.get("_module") ?? ""));
   const id = String(fd.get("_id") ?? "");
   if (!mod || !id) toast("/admin", "Permintaan tidak valid.", true);
@@ -234,14 +234,14 @@ export async function deleteContent(fd: FormData): Promise<void> {
 
 /** Profil desa: satu record utama (PRD 9.1). */
 export async function saveProfile(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  const user = await requireUser();
+  const user = await requireUser("content.edit");
   const parsed = parseFields(PROFILE_FIELDS, fd);
   if (!parsed.ok) return { error: parsed.message, fieldErrors: parsed.errors };
   const existing = await prisma.villageProfile.findFirst();
 
   const requested = String(fd.get("status") ?? "DRAFT") as Status;
   let status: Status = STATUSES.includes(requested) ? requested : "DRAFT";
-  if (!canPublish(user.role)) status = existing?.status ?? "DRAFT";
+  if (!can(user.role, "content.publish")) status = existing?.status ?? "DRAFT";
   if (status === "PUBLISHED" && !parsed.data.villageName) {
     return { error: "Nama resmi desa wajib diisi sebelum profil diterbitkan." };
   }

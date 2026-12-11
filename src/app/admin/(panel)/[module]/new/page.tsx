@@ -7,7 +7,7 @@ import { loadFormOptions, toInitial } from "@/lib/admin-data";
 import { getModule } from "@/lib/modules";
 
 export default async function NewContentPage({ params }: { params: Promise<{ module: string }> }) {
-  const user = await requireUser();
+  const user = await requireUser("content.edit");
   const mod = getModule((await params).module);
   if (!mod) notFound();
   const options = await loadFormOptions(mod);

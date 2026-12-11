@@ -5,13 +5,15 @@ import Icon from "@/components/Icon";
 import LoginForm from "@/components/admin/LoginForm";
 import { loginAction } from "@/actions/auth";
 import { getCurrentUser } from "@/lib/auth";
+import { homeFor } from "@/lib/permissions";
 
-export const metadata: Metadata = { title: "Masuk Pengelola", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Login Perangkat Desa", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
-  if (await getCurrentUser()) redirect("/admin");
-  const next = (await searchParams).next ?? "/admin";
+  const current = await getCurrentUser();
+  if (current) redirect(current.mustChangePassword ? "/admin/ganti-password" : homeFor(current.role));
+  const next = (await searchParams).next ?? "";
   return (
     <div className="login-page">
       <div className="login-card">
@@ -24,9 +26,12 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             SETIAWARAS<small>Harmoni Alam, Hangatnya Kebersamaan</small>
           </span>
         </Link>
-        <span className="small-tag">KHUSUS PENGELOLA DESA</span>
-        <h1>Masuk Dashboard</h1>
-        <p>Halaman ini hanya untuk perangkat desa dan pengelola konten yang telah diberi akun.</p>
+        <span className="small-tag">KHUSUS PERANGKAT DESA</span>
+        <h1>Login Perangkat Desa</h1>
+        <p>
+          Untuk Kepala Desa, Operator Desa, perangkat desa, dan Kepala Dusun yang telah diberi akun oleh Super Admin. Belum punya
+          akun? Hubungi Super Admin desa.
+        </p>
         <LoginForm action={loginAction} next={next} />
         <Link className="text-link" href="/">
           <Icon name="arrow" size={16} /> Kembali ke website

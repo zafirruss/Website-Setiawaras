@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
+import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import { cloudinaryConfigured, uploadToCloudinary } from "@/lib/cloudinary";
@@ -27,6 +28,9 @@ const MIME: Record<Kind, string> = { jpeg: "image/jpeg", png: "image/png", webp:
 export async function POST(request: Request) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sesi berakhir. Silakan login kembali." }, { status: 401 });
+  if (user.mustChangePassword || !(can(user.role, "content.edit") || can(user.role, "struktur.manage"))) {
+    return NextResponse.json({ error: "Anda tidak memiliki izin mengunggah berkas." }, { status: 403 });
+  }
 
   // Perlindungan CSRF sederhana: permintaan harus berasal dari origin yang sama.
   const origin = request.headers.get("origin");

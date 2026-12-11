@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import Icon from "@/components/Icon";
 import { optimizeImage } from "@/lib/utils";
 
@@ -69,6 +70,19 @@ export default function ProfileTabs({ view, initialTab }: { view: ProfileView; i
                 <dd>{view.contact ?? NA}</dd>
               </div>
             </dl>
+            <div className="staff-login-box">
+              <span className="round-icon">
+                <Icon name="users" size={22} />
+              </span>
+              <div>
+                <strong>Perangkat desa atau kepala dusun?</strong>
+                <small>Masuk untuk mengelola informasi desa dan mengirim laporan mingguan dusun.</small>
+              </div>
+              <Link className="button" href="/admin/login">
+                Login sebagai Perangkat Desa
+                <Icon name="login" size={17} />
+              </Link>
+            </div>
           </>
         )}
 

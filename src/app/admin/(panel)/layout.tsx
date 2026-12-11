@@ -7,20 +7,41 @@ import ToastQuery from "@/components/admin/ToastQuery";
 import { logoutAction } from "@/actions/auth";
 import { requireUser } from "@/lib/auth";
 import { MODULES } from "@/lib/modules";
-import { canManageUsers, ROLE_LABEL } from "@/lib/permissions";
+import { can, ROLE_LABEL } from "@/lib/permissions";
+import { pendingCountFor } from "@/lib/reports";
 
 export const metadata: Metadata = { title: { default: "Dashboard Admin", template: "%s | Admin Setiawaras" }, robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
+  const r = user.role;
+  const pending = await pendingCountFor(user);
+  const seesReports = can(r, "report.submit") || can(r, "report.viewAll") || can(r, "report.viewApproved");
+  const content = can(r, "content.edit");
   const items: NavItem[] = [
     { href: "/admin", label: "Ringkasan", icon: "grid" },
-    { href: "/admin/profil", label: "Profil Desa", icon: "home" },
-    ...MODULES.map((m) => ({ href: `/admin/${m.key}`, label: m.label, icon: m.icon })),
-    { href: "/admin/kategori", label: "Kategori", icon: "tag" },
-    ...(canManageUsers(user.role) ? [{ href: "/admin/users", label: "Akun Pengguna", icon: "users" }] : []),
-    { href: "/admin/pengaturan", label: "Pengaturan & Riwayat", icon: "settings" },
+    ...(seesReports ? [{ href: "/admin/laporan", label: "Laporan Mingguan", icon: "clipboard", badge: pending, section: "DATA DESA" }] : []),
+    ...(can(r, "rekap.view") ? [{ href: "/admin/rekap", label: "Rekap Dusun", icon: "chart" }] : []),
+    ...(can(r, "population.adjust") ? [{ href: "/admin/penduduk", label: "Koreksi Penduduk", icon: "users" }] : []),
+    ...(can(r, "master.manage")
+      ? [
+          { href: "/admin/dusun", label: "Dusun", icon: "pin" },
+          { href: "/admin/indikator", label: "Indikator", icon: "list" },
+        ]
+      : []),
+    ...(can(r, "struktur.manage") ? [{ href: "/admin/struktur", label: "Struktur Pemerintahan", icon: "tree" }] : []),
+    ...(content
+      ? [
+          { href: "/admin/profil", label: "Profil Desa", icon: "home", section: "KONTEN WEBSITE" },
+          ...MODULES.map((m) => ({ href: `/admin/${m.key}`, label: m.label, icon: m.icon })),
+          { href: "/admin/kategori", label: "Kategori", icon: "tag" },
+        ]
+      : []),
+    ...(can(r, "users.manage") ? [{ href: "/admin/users", label: "Akun Pengguna", icon: "users", section: "SISTEM" }] : []),
+    ...(content
+      ? [{ href: "/admin/pengaturan", label: "Pengaturan & Riwayat", icon: "settings", section: can(r, "users.manage") ? undefined : "SISTEM" }]
+      : [{ href: "/admin/ganti-password", label: "Ganti Password", icon: "key" }]),
   ];
   const initials = user.name
     .split(" ")
@@ -54,7 +75,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       </aside>
       <div className="admin-main">
         <div className="admin-top">
-          <span>Dashboard Admin</span>
+          <span>Dashboard Perangkat Desa</span>
           <div>
             <span className="demo-dot" />
             {user.name} · {ROLE_LABEL[user.role]}

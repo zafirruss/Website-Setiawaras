@@ -7,6 +7,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { endSession, getCurrentUser, startSession } from "@/lib/auth";
 import { audit } from "@/lib/audit";
+import { homeFor } from "@/lib/permissions";
 import type { ActionState } from "@/lib/types";
 
 const MAX_ATTEMPTS = 5;
@@ -19,9 +20,11 @@ const loginSchema = z.object({
   password: z.string().min(1).max(200),
 });
 
-function safeNext(value: FormDataEntryValue | null): string {
+/** Hanya menerima tujuan internal /admin/... (mencegah open redirect). Kosong/"/admin" = halaman awal sesuai peran. */
+function safeNext(value: FormDataEntryValue | null, role: string): string {
   const next = typeof value === "string" ? value : "";
-  return next.startsWith("/admin") && !next.startsWith("//") && !next.startsWith("/admin/login") ? next : "/admin";
+  const valid = next.startsWith("/admin") && !next.startsWith("//") && !next.includes("\\") && !next.startsWith("/admin/login");
+  return valid && next !== "/admin" ? next : homeFor(role);
 }
 
 export async function loginAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
@@ -58,7 +61,9 @@ export async function loginAction(_prev: ActionState, fd: FormData): Promise<Act
   });
   await startSession({ id: user.id, role: user.role, name: user.name });
   await audit({ actor: user, action: "LOGIN", entityType: "auth", entityId: user.id, summary: "Login berhasil" });
-  redirect(safeNext(fd.get("next")));
+  // Akun baru/hasil reset wajib ganti password sebelum mengakses halaman admin lain.
+  if (user.mustChangePassword) redirect("/admin/ganti-password");
+  redirect(safeNext(fd.get("next"), user.role));
 }
 
 export async function logoutAction(): Promise<void> {
