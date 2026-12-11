@@ -5,7 +5,7 @@ Acuan: `PROMPT_Fitur_Laporan_Dusun.md`. Berkas ini diperbarui di akhir setiap fa
 ## Status fase
 
 - [x] Fase 1: peran dan akun
-- [ ] Fase 2: master data (Dusun, Indikator)
+- [x] Fase 2: master data (Dusun, Indikator)
 - [ ] Fase 3: laporan mingguan
 - [ ] Fase 4: statistik dan dashboard publik real-time
 - [ ] Fase 5: struktur pemerintahan
@@ -28,3 +28,7 @@ Acuan: `PROMPT_Fitur_Laporan_Dusun.md`. Berkas ini diperbarui di akhir setiap fa
 - Aturan akses laporan berupa fungsi murni di `src/lib/report-access.ts`; dusun Kepala Dusun selalu diambil dari sesi.
 - Perangkat Desa boleh melihat rekap (baca saja) tetapi tidak boleh ekspor CSV.
 - Unggah berkas (`/api/upload`) hanya untuk peran yang boleh mengedit konten atau struktur (Kepala Dusun tidak).
+- Indikator bawaan didefinisikan di `src/lib/indicators.ts` (dipakai seed dan rumus statistik). Seed hanya membuat
+  indikator yang belum ada, jadi perubahan admin tidak ditimpa. Kunci, kelompok, dan jenis indikator bawaan dikunci.
+- Indikator yang sudah dipakai laporan tidak bisa dihapus (hanya dinonaktifkan) agar riwayat utuh.
+- Data awal penduduk dusun berlaku untuk laporan yang minggunya dimulai pada/sesudah `baselineDate`.

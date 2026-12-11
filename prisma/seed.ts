@@ -10,6 +10,7 @@
 import { PrismaClient, type CategoryType } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { entries, landscape } from "./demo-data";
+import { seedIndicators } from "./seed-reports";
 
 const prisma = new PrismaClient();
 
@@ -100,7 +101,8 @@ async function main() {
     console.warn("⚠ SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD (min. 12 karakter) belum diisi: akun admin TIDAK dibuat.");
   } else if (!admin) {
     admin = await prisma.adminUser.create({
-      data: { name, email, role: "SUPERADMIN", passwordHash: await bcrypt.hash(password, 12) },
+      // Password dipilih sendiri oleh pengelola lewat .env, jadi tidak wajib diganti saat login pertama.
+      data: { name, email, role: "SUPERADMIN", mustChangePassword: false, passwordHash: await bcrypt.hash(password, 12) },
     });
     console.log(`✓ Superadmin dibuat: ${email}`);
   } else {
@@ -128,6 +130,9 @@ async function main() {
   ];
   for (const [type, label] of base) categoryIds[`${type}:${label}`] = await ensureCategory(type, label);
   console.log("✓ Kategori dasar siap.");
+
+  // ── Indikator laporan mingguan bawaan ──
+  await seedIndicators(prisma);
 
   // ── Contoh konten (opsional) ──
   if (demo) {
