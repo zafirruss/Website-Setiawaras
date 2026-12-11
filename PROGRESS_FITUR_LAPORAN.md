@@ -9,7 +9,7 @@ Acuan: `PROMPT_Fitur_Laporan_Dusun.md`. Berkas ini diperbarui di akhir setiap fa
 - [x] Fase 3: laporan mingguan
 - [x] Fase 4: statistik dan dashboard publik real-time
 - [x] Fase 5: struktur pemerintahan
-- [ ] Fase 6: rekap, ekspor CSV, koreksi penduduk, data contoh, tes, dokumentasi
+- [x] Fase 6: rekap, ekspor CSV, koreksi penduduk, data contoh, tes, dokumentasi
 
 ## Langkah database (belum dijalankan, menunggu konfirmasi)
 
@@ -52,3 +52,16 @@ Acuan: `PROMPT_Fitur_Laporan_Dusun.md`. Berkas ini diperbarui di akhir setiap fa
   jabatan yang belum terbit naik ke leluhur terbit terdekat. Akar selain Kepala Desa tampil sebagai "Lembaga lain".
   Menghapus jabatan (harus diarsipkan dulu) memindahkan bawahannya ke atasan jabatan itu.
 - Seed kerangka jabatan hanya bila tabel kosong; jabatan Kepala Dusun ditambahkan untuk dusun yang belum punya.
+- Rekap: `/admin/rekap` (bawaan minggu lalu) + `/admin/rekap-csv` (sel CSV dilindungi dari injeksi rumus, BOM UTF-8).
+  Perangkat Desa melihat rekap tanpa angka laporan yang belum disetujui dan tanpa tombol ekspor/pengingat.
+- Koreksi penduduk tidak boleh bertanggal sebelum data awal dusun atau di masa depan.
+- DATA CONTOH: dusun ber-slug `contoh-…`, dihapus dengan `scripts/clear-demo-reports.ts`.
+- Tes: 48 tes vitest (`npm test`) lolos.
+
+## Yang tersisa
+
+- [ ] Tahap A `prisma db push` (menunggu konfirmasi pemilik + backup cabang Neon)
+- [ ] `npm run migrate:roles`, lalu `npm run db:seed`
+- [ ] Tahap B: hapus ADMIN/EDITOR dari enum, `prisma db push` (menunggu konfirmasi)
+- [ ] Uji manual di browser setelah database diperbarui (T-19 s.d. T-33)
+- [ ] Keputusan klien: daftar dusun resmi & data awal penduduk, susunan SOTK, indikator mana yang tampil publik
