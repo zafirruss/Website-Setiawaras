@@ -5,7 +5,6 @@ import { changeOwnPassword } from "@/actions/admin";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { can } from "@/lib/permissions";
-import { cloudinaryConfigured } from "@/lib/cloudinary";
 import { formatDateTime } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Pengaturan & Riwayat" };
@@ -13,7 +12,6 @@ export const metadata: Metadata = { title: "Pengaturan & Riwayat" };
 export default async function SettingsPage() {
   const user = await requireUser("content.edit");
   const logs = can(user.role, "audit.view") ? await prisma.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 60 }) : [];
-  const storageOk = cloudinaryConfigured();
   return (
     <>
       <div className="admin-heading">
@@ -35,8 +33,8 @@ export default async function SettingsPage() {
       <div className="admin-panel settings-panel" style={{ marginTop: 24 }}>
         <h2>Status Sistem</h2>
         <p>
-          Penyimpanan foto (Cloudinary):{" "}
-          <strong>{storageOk ? "terhubung" : "belum dikonfigurasi — unggah foto belum aktif, gunakan tautan gambar HTTPS"}</strong>
+          Penyimpanan foto:{" "}
+          <strong>database website (aktif, tidak perlu pengaturan tambahan)</strong>
         </p>
       </div>
 

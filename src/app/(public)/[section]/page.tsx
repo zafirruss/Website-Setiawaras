@@ -5,6 +5,8 @@ import Icon from "@/components/Icon";
 import { Card, EmptyState, PageHero, Pagination, SafetyNote } from "@/components/public/ui";
 import { listEntries } from "@/lib/queries";
 import { ENTRY_TYPES, menuItems, pageInfo, type EntryType } from "@/lib/site";
+import { pageText } from "@/lib/site-settings";
+import { getSiteSettings } from "@/lib/site-settings-server";
 
 export const revalidate = 300;
 
@@ -38,7 +40,7 @@ export default async function ListingPage({
     page: Number(sp.page) || 1,
   });
 
-  const info = pageInfo[type];
+  const info = pageText(await getSiteSettings(), type);
   const isPlant = type === "tanaman-obat";
   const chipHref = (slug?: string) => {
     const qs = new URLSearchParams();

@@ -1,16 +1,21 @@
 import Link from "next/link";
 import Icon from "@/components/Icon";
-import { Card, LinkButton, SectionTitle } from "@/components/public/ui";
+import { Card, Lines, LinkButton, SectionTitle, toHref } from "@/components/public/ui";
 import { getGallery, getProfile, latestEntries } from "@/lib/queries";
 import { menuItems } from "@/lib/site";
-import { FALLBACK_IMAGE, optimizeImage } from "@/lib/utils";
+import { optimizeImage } from "@/lib/utils";
+import { getSiteSettings } from "@/lib/site-settings-server";
 import { getVillageStatsSafe } from "@/lib/village-stats";
 
 export const revalidate = 300;
 
+const firstLine = (t: string) => t.split("\n")[0];
+const restLines = (t: string) => t.split("\n").slice(1).join(" ");
+
 export default async function HomePage() {
-  const [profile, wisata, umkm, berita, strip, stats] = await Promise.all([
+  const [profile, s, wisata, umkm, berita, strip, stats] = await Promise.all([
     getProfile(),
+    getSiteSettings(),
     latestEntries("wisata", 3),
     latestEntries("umkm", 3),
     latestEntries("berita", 3),
@@ -27,7 +32,6 @@ export default async function HomePage() {
         { label: "Balita terdata", value: stats.toddlers?.label ?? null, icon: "leaf" },
       ].filter((x) => x.value !== null)
     : [];
-  const landscape = profile?.heroImage || FALLBACK_IMAGE;
   const aboutLead =
     profile?.shortDescription ||
     "Selamat datang di Desa Setiawaras. Sebuah ruang kehidupan yang menyatukan pesona alam, kearifan lokal, dan semangat gotong royong dalam keseharian.";
@@ -36,47 +40,44 @@ export default async function HomePage() {
     <>
       <section className="home-hero">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="hero-bg" src={optimizeImage(landscape, 1800)} fetchPriority="high" decoding="async" alt="Hamparan sawah hijau, permukiman desa, dan pegunungan di sekitar Desa Setiawaras" />
+        <img className="hero-bg" src={optimizeImage(s.heroImage, 1800)} fetchPriority="high" decoding="async" alt="Hamparan sawah hijau, permukiman desa, dan pegunungan di sekitar Desa Setiawaras" />
         <div className="hero-shade" />
         <div className="container hero-content">
           <span className="hero-pill">
-            <span /> SELAMAT DATANG DI DESA SETIAWARAS
+            <span /> {s.heroPill}
           </span>
           <h1>
-            Desa yang Asri.
-            <br />
-            Cerita yang <span>Menginspirasi.</span>
+            <Lines text={s.heroTitle} /> <span>{s.heroHighlight}</span>
           </h1>
           <p>
-            Jelajahi keindahan alam, hangatnya budaya, dan potensi lokal
-            <br className="desktop-br" /> yang tumbuh bersama masyarakat Desa Setiawaras.
+            <Lines text={s.heroText} />
           </p>
           <div className="hero-buttons">
-            <LinkButton to="wisata" light>
-              Jelajahi Potensi Desa
+            <LinkButton to={s.heroButtonLink} light>
+              {s.heroButtonText}
             </LinkButton>
-            <Link className="hero-secondary" href="/profil">
+            <Link className="hero-secondary" href={toHref(s.heroSecondaryLink)}>
               <span>
                 <Icon name="play" size={13} />
               </span>
-              Kenali Desa Kami
+              {s.heroSecondaryText}
             </Link>
           </div>
           <div className="hero-caption">
             <span className="tiny-line" />
-            <Icon name="pin" size={13} /> Sebuah cerita dari tanah yang kita cintai
+            <Icon name="pin" size={13} /> {s.heroCaption}
           </div>
         </div>
-        <div className="hero-side-label">ALAM TERJAGA · BUDAYA BERDAYA</div>
+        <div className="hero-side-label">{s.heroSideLabel}</div>
         <div className="torn-edge" />
       </section>
 
       <section className="quick-section container" aria-label="Akses cepat">
         <div className="quick-heading">
           <span>
-            Lebih dekat
+            {firstLine(s.quickTitle)}
             <br />
-            <strong>dengan desa.</strong>
+            <strong>{restLines(s.quickTitle)}</strong>
           </span>
           <Icon name="arrow" size={24} />
         </div>
@@ -120,17 +121,17 @@ export default async function HomePage() {
       <section className="container section about-section">
         <div className="about-visual">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="about-main" src={optimizeImage(landscape, 1000)} alt="Persawahan dan rumah warga desa" loading="lazy" decoding="async" />
+          <img className="about-main" src={optimizeImage(s.aboutImage, 1000)} alt="Persawahan dan rumah warga desa" loading="lazy" decoding="async" />
           <div className="about-small">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={optimizeImage(landscape, 700)} alt="Suasana kehidupan kampung" style={{ objectPosition: "85% center" }} loading="lazy" decoding="async" />
+            <img src={optimizeImage(s.aboutSmallImage, 700)} alt="Suasana kehidupan kampung" style={{ objectPosition: "85% center" }} loading="lazy" decoding="async" />
           </div>
           <div className="about-badge">
             <Icon name="leaf" size={29} />
             <span>
-              Berakar pada tradisi,
+              {firstLine(s.aboutBadge)}
               <br />
-              <strong>tumbuh dengan harmoni.</strong>
+              <strong>{restLines(s.aboutBadge)}</strong>
             </span>
           </div>
           <span className="dot-pattern" />
@@ -138,20 +139,15 @@ export default async function HomePage() {
         <div className="about-copy">
           <div className="eyebrow">
             <span />
-            SEKILAS TENTANG DESA
+            {s.aboutEyebrow}
           </div>
           <h2>
-            Tempat Alam dan
-            <br />
-            Kebersamaan Bertemu.
+            <Lines text={s.aboutTitle} />
           </h2>
           <p>{aboutLead}</p>
-          <p>
-            Melalui ruang digital ini, kami mengajak Anda mengenal lebih dekat cerita desa, mendukung karya warga, dan
-            merasakan hangatnya kebersamaan.
-          </p>
+          <p>{s.aboutText}</p>
           <div className="about-values">
-            {["Alam yang lestari", "Budaya yang terjaga", "Warga yang berdaya", "Desa yang tangguh"].map((v) => (
+            {s.aboutValues.split("\n").map((v) => v.trim()).filter(Boolean).map((v) => (
               <span key={v}>
                 <i>
                   <Icon name="check" size={13} />
@@ -160,7 +156,7 @@ export default async function HomePage() {
               </span>
             ))}
           </div>
-          <LinkButton to="profil">Lebih Dekat dengan Desa</LinkButton>
+          <LinkButton to="profil">{s.aboutButton}</LinkButton>
         </div>
       </section>
 
@@ -168,15 +164,9 @@ export default async function HomePage() {
         <section className="potential-section">
           <div className="container">
             <SectionTitle
-              eyebrow="TEMUKAN POTENSINYA"
-              title={
-                <>
-                  Hal Sederhana,
-                  <br />
-                  Pesona yang Luar Biasa.
-                </>
-              }
-              text="Ada banyak cara untuk jatuh cinta pada Desa Setiawaras."
+              eyebrow={s.wisataEyebrow}
+              title={<Lines text={s.wisataTitle} />}
+              text={s.wisataText}
               to="wisata"
               linkText="Jelajahi semua wisata"
             />
@@ -192,9 +182,9 @@ export default async function HomePage() {
       {umkm.length > 0 && (
         <section className="container section umkm-section">
           <SectionTitle
-            eyebrow="DARI TANGAN WARGA"
-            title="Lokal Karyanya, Istimewa Rasanya."
-            text="Kenali pelaku usaha dan dukung potensi ekonomi desa kita."
+            eyebrow={s.umkmEyebrow}
+            title={<Lines text={s.umkmTitle} />}
+            text={s.umkmText}
             to="umkm"
             linkText="Lihat semua UMKM"
           />
@@ -208,25 +198,21 @@ export default async function HomePage() {
 
       <section className="culture-banner container">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={optimizeImage(landscape, 1400)} alt="" loading="lazy" decoding="async" />
+        <img src={optimizeImage(s.cultureImage, 1400)} alt="" loading="lazy" decoding="async" />
         <div className="culture-overlay" />
         <div>
           <div className="eyebrow">
             <span />
-            WARISAN YANG KITA JAGA
+            {s.cultureEyebrow}
           </div>
           <h2>
-            Budaya Bukan Sekadar Cerita.
-            <br />
-            Ia Hidup Bersama Kita.
+            <Lines text={s.cultureTitle} />
           </h2>
           <p>
-            Kenali tradisi dan kearifan lokal yang menyatukan
-            <br />
-            generasi, dari dahulu hingga hari ini.
+            <Lines text={s.cultureText} />
           </p>
           <LinkButton to="budaya" light>
-            Temukan Cerita Budaya
+            {s.cultureButton}
           </LinkButton>
         </div>
         <span className="culture-line-art">
@@ -240,16 +226,14 @@ export default async function HomePage() {
             <span className="round-icon">
               <Icon name="leaf" size={27} />
             </span>
-            <span className="small-tag">PENGETAHUAN LOKAL</span>
+            <span className="small-tag">{s.herbalTag}</span>
           </div>
           <h2>
-            Kenali Tanaman,
-            <br />
-            Rawat Pengetahuan.
+            <Lines text={s.herbalTitle} />
           </h2>
-          <p>Jelajahi tanaman obat di sekitar kita beserta pengetahuan lokal dan informasi edukatifnya.</p>
+          <p>{s.herbalText}</p>
           <Link className="text-link" href="/tanaman-obat">
-            Jelajahi tanaman obat
+            {s.herbalLink}
             <Icon name="arrow" size={18} />
           </Link>
           <span className="care-decoration">
@@ -261,16 +245,14 @@ export default async function HomePage() {
             <span className="round-icon">
               <Icon name="shield" size={27} />
             </span>
-            <span className="small-tag">BERSAMA LEBIH SIAGA</span>
+            <span className="small-tag">{s.safetyTag}</span>
           </div>
           <h2>
-            Kenali Risiko.
-            <br />
-            Siapkan Langkah.
+            <Lines text={s.safetyTitle} />
           </h2>
-          <p>Pelajari kesiapsiagaan bencana, alur informasi evakuasi, dan pentingnya titik kumpul yang aman.</p>
+          <p>{s.safetyText}</p>
           <Link className="text-link" href="/evakuasi">
-            Informasi evakuasi bencana
+            {s.safetyLink}
             <Icon name="arrow" size={18} />
           </Link>
           <span className="care-decoration">
@@ -283,9 +265,9 @@ export default async function HomePage() {
         <section className="news-section">
           <div className="container">
             <SectionTitle
-              eyebrow="CERITA TERBARU"
-              title="Kabar dari Desa Kita."
-              text="Informasi, kegiatan, dan cerita baik dari Setiawaras."
+              eyebrow={s.newsEyebrow}
+              title={<Lines text={s.newsTitle} />}
+              text={s.newsText}
               to="berita"
               linkText="Semua kabar desa"
             />
@@ -300,7 +282,7 @@ export default async function HomePage() {
 
       {strip.length > 0 && (
         <section className="container section gallery-preview">
-          <SectionTitle eyebrow="DALAM BINGKAI" title="Setiap Sudut Punya Cerita." to="galeri" linkText="Buka galeri desa" />
+          <SectionTitle eyebrow={s.galleryEyebrow} title={<Lines text={s.galleryTitle} />} to="galeri" linkText="Buka galeri desa" />
           <div className="gallery-strip">
             {strip.map((p) => (
               <Link key={p.id} href="/galeri">
@@ -321,13 +303,15 @@ export default async function HomePage() {
           <div>
             <div className="eyebrow">
               <span />
-              RUANG UNTUK TERHUBUNG
+              {s.ctaEyebrow}
             </div>
-            <h2>Cerita Desa Ini Lebih Indah Bersama Anda.</h2>
-            <p>Mari mengenal, mendukung, dan tumbuh bersama Desa Setiawaras.</p>
+            <h2>
+              <Lines text={s.ctaTitle} />
+            </h2>
+            <p>{s.ctaText}</p>
           </div>
-          <LinkButton to="kontak" light>
-            Hubungi Kami
+          <LinkButton to={s.ctaLink} light>
+            {s.ctaButton}
           </LinkButton>
         </div>
       </section>

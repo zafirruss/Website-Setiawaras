@@ -4,6 +4,8 @@ import { EmptyState, PageHero } from "@/components/public/ui";
 import { prisma, safe } from "@/lib/db";
 import { buildVisibleTree, initials, splitRoots, type Tree } from "@/lib/officials";
 import { pageInfo } from "@/lib/site";
+import { pageText } from "@/lib/site-settings";
+import { getSiteSettings } from "@/lib/site-settings-server";
 import { optimizeImage, telHref } from "@/lib/utils";
 
 export const revalidate = 300;
@@ -141,7 +143,7 @@ export default async function StructurePage() {
     [],
   );
   const { main, others } = splitRoots(buildVisibleTree(rows, () => true));
-  const info = pageInfo["struktur-pemerintahan"];
+  const info = pageText(await getSiteSettings(), "struktur-pemerintahan");
   return (
     <>
       <PageHero eyebrow={info.eyebrow} title={info.title} desc={info.desc} icon="tree" crumbs={[{ label: "Profil Desa", href: "/profil" }, { label: "Struktur Pemerintahan" }]} />

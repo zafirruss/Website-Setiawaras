@@ -6,7 +6,8 @@
 // - Penduduk = data awal dusun + Σ(lahir + pindah masuk − meninggal − pindah keluar) dari laporan APPROVED
 //              sejak tanggal data awal + koreksi resmi (PopulationAdjustment). Sama untuk laki-laki, perempuan, KK.
 // - Dusun tanpa laporan disetujui dihitung ke cakupan, BUKAN dianggap nol.
-// - Publik: hanya agregat tingkat desa, hanya indikator publicVisible, indikator sensitif bernilai 1–4 → "< 5".
+// - Publik: agregat tingkat desa, hanya indikator publicVisible, indikator sensitif bernilai 1–4 → "< 5".
+//   Satu-satunya rincian per dusun yang dibuka ke publik adalah JUMLAH PENDUDUK (L/P/KK). Total desa = Σ dusun.
 import { AID_KEYS, DISEASE_KEYS, POPULATION_KEYS } from "@/lib/indicators";
 import { compareWeeks, shiftWeek, weekInfo, type IsoWeek } from "@/lib/week";
 
@@ -77,6 +78,13 @@ export type VillageStats = {
 };
 
 const ZERO: Population = { male: 0, female: 0, households: 0, total: 0 };
+
+/** Hash string pendek (djb2) untuk penanda versi. */
+function hash(text: string): string {
+  let h = 5381;
+  for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}
 
 /** Mutasi penduduk dari satu laporan. */
 export function populationDelta(values: Record<string, number>): Population {
@@ -173,14 +181,18 @@ export function computeVillageStats(input: {
   const lastAdjust = relevantAdjustments.reduce<number>((m, a) => Math.max(m, a.createdAt?.getTime() ?? a.effectiveDate.getTime()), 0);
   if (lastAdjust && (!updatedAt || lastAdjust > updatedAt.getTime())) updatedAt = new Date(lastAdjust);
 
-  // Versi berubah setiap kali ada persetujuan, pembukaan kembali (jumlah laporan berkurang), atau koreksi penduduk.
-  const version = [updatedAt?.toISOString() ?? "0", reports.length, relevantAdjustments.length, active.length].join("|");
-
   const perDusun: DusunSummary[] = active.map((d) => {
     let last: IsoWeek | null = null;
     for (const r of reports) if (r.dusunId === d.id && (!last || compareWeeks(r, last) > 0)) last = { year: r.year, week: r.week };
     return { id: d.id, name: d.name, population: dusunPopulation(d, reports, relevantAdjustments), lastApproved: last };
   });
+
+  // Versi berubah setiap kali ada persetujuan, pembukaan kembali (jumlah laporan berkurang), koreksi penduduk,
+  // atau perubahan data awal/nama dusun (tanda tangan penduduk per dusun ikut di-hash).
+  const popSignature = perDusun
+    .map((d) => `${d.id}:${d.name}:${d.population ? `${d.population.male},${d.population.female},${d.population.households}` : "-"}`)
+    .join(";");
+  const version = [updatedAt?.toISOString() ?? "0", reports.length, relevantAdjustments.length, active.length, hash(popSignature)].join("|");
 
   const withPop = perDusun.filter((d) => d.population);
   const population = withPop.length ? withPop.reduce((acc, d) => addPop(acc, d.population!), ZERO) : null;
@@ -254,6 +266,15 @@ function pct(n: number): string {
 
 export type PublicMetric = { key: string; label: string; unit: string; kind: "FLOW" | "STOCK"; value: Masked };
 
+export type PublicDusun = {
+  id: string;
+  name: string;
+  population: Population | null;
+  /** Porsi terhadap total penduduk desa (persen, 1 desimal). */
+  share: number | null;
+  lastApproved: { year: number; week: number } | null;
+};
+
 export type PublicStats = {
   hasData: boolean;
   version: string;
@@ -261,6 +282,8 @@ export type PublicStats = {
   latestWeek: { year: number; week: number; start: string; end: string } | null;
   coverage: { reporting: number; withData: number; total: number };
   population: (Population & { coverage: number }) | null;
+  /** Penduduk per dusun (urut sesuai urutan dusun). `population` null = dusun belum punya data awal. */
+  dusuns: PublicDusun[];
   stunting: { count: Masked; measured: number; prevalence: number | null; prevalenceLabel: string } | null;
   toddlers: Masked | null;
   pregnant: Masked | null;
@@ -291,6 +314,7 @@ export function emptyPublicStats(): PublicStats {
     latestWeek: null,
     coverage: { reporting: 0, withData: 0, total: 0 },
     population: null,
+    dusuns: [],
     stunting: null,
     toddlers: null,
     pregnant: null,
@@ -303,7 +327,10 @@ export function emptyPublicStats(): PublicStats {
   };
 }
 
-/** Mengubah statistik internal menjadi data yang aman untuk publik. Rincian per dusun TIDAK pernah disertakan. */
+/**
+ * Mengubah statistik internal menjadi data yang aman untuk publik.
+ * Rincian per dusun HANYA untuk jumlah penduduk; indikator kesehatan/bantuan/bencana tetap agregat desa.
+ */
 export function toPublicStats(stats: VillageStats, indicators: StatsIndicator[]): PublicStats {
   const pub = new Map(indicators.filter((i) => i.publicVisible && i.isActive).map((i) => [i.key, i]));
   const stockOf = (key: string): Masked | null => {
@@ -366,6 +393,16 @@ export function toPublicStats(stats: VillageStats, indicators: StatsIndicator[])
     latestWeek: lw ? { year: lw.year, week: lw.week, start: lw.weekStart.toISOString(), end: lw.weekEnd.toISOString() } : null,
     coverage: stats.coverage,
     population: stats.population ? { ...stats.population, coverage: stats.populationCoverage } : null,
+    dusuns: stats.perDusun.map((d) => ({
+      id: d.id,
+      name: d.name,
+      population: d.population,
+      share:
+        d.population && stats.population && stats.population.total > 0
+          ? Math.round((d.population.total / stats.population.total) * 1000) / 10
+          : null,
+      lastApproved: d.lastApproved ? { year: d.lastApproved.year, week: d.lastApproved.week } : null,
+    })),
     stunting,
     toddlers: stockOf("balita_terdata"),
     pregnant: stockOf("ibu_hamil"),

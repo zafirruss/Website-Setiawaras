@@ -59,7 +59,7 @@ async function loadPublic(): Promise<PublicStats> {
  * Cache dibuang (revalidateTag) setiap ada persetujuan, pembukaan kembali, koreksi penduduk, atau perubahan master data,
  * sehingga angka baru langsung tersedia tanpa deploy ulang. `revalidate` hanya jaring pengaman.
  */
-export const getVillageStats = unstable_cache(loadPublic, ["village-stats-v1"], { tags: ["village-stats"], revalidate: 600 });
+export const getVillageStats = unstable_cache(loadPublic, ["village-stats-v2"], { tags: ["village-stats"], revalidate: 600 });
 
 /** Versi aman untuk halaman publik: bila database belum siap, tampilkan keadaan kosong. */
 export function getVillageStatsSafe(): Promise<PublicStats> {

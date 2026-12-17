@@ -1,10 +1,10 @@
 import Link from "next/link";
 import Icon from "@/components/Icon";
-import { Brand } from "@/components/public/ui";
-import AdminTrigger from "@/components/public/AdminTrigger";
+import { Brand, Lines, type BrandInfo } from "@/components/public/ui";
 import type { VillageProfile } from "@prisma/client";
+import type { SiteSettings } from "@/lib/site-settings";
 
-export default function Footer({ profile }: { profile: VillageProfile | null }) {
+export default function Footer({ profile, settings: s, brand }: { profile: VillageProfile | null; settings: SiteSettings; brand: BrandInfo }) {
   const year = new Date().getFullYear();
   const place = [profile?.villageName ? `Desa ${profile.villageName}` : "Desa Setiawaras", profile?.regency, profile?.province]
     .filter(Boolean)
@@ -14,17 +14,13 @@ export default function Footer({ profile }: { profile: VillageProfile | null }) 
       <div className="container">
         <div className="footer-main">
           <div className="footer-brand">
-            <Brand light />
+            <Brand light brand={brand} />
             <p>
-              Ruang digital untuk mengenal desa,
-              <br />
-              merawat cerita, dan mengangkat potensi
-              <br />
-              yang tumbuh bersama warga.
+              <Lines text={s.footerText} />
             </p>
             <div className="footer-status">
               <span />
-              Dikelola Pemerintah Desa Setiawaras
+              {s.footerStatus}
             </div>
           </div>
           <div>
@@ -85,9 +81,9 @@ export default function Footer({ profile }: { profile: VillageProfile | null }) 
         </div>
         <div className="footer-bottom">
           <span>
-            <AdminTrigger /> {year} Desa Setiawaras. Dibuat dengan semangat kebersamaan.
+            © {year} {s.footerCopyright}
           </span>
-          <span>Program KKN · Informasi dikelola pemerintah desa</span>
+          <span>{s.footerCredit}</span>
           <Link href="/kontak">
             Saran & Koreksi
             <Icon name="diagonal" size={12} />

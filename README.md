@@ -16,7 +16,7 @@ Struktur Pemerintahan, Data Desa), ringkasan 4 angka data desa di beranda.
 
 **Dashboard admin (`/admin`):** login aman, ringkasan per peran, **laporan mingguan Kepala Dusun** dengan alur
 tinjauan/persetujuan, rekap per dusun + ekspor CSV, koreksi penduduk, master Dusun & Indikator, struktur pemerintahan,
-CRUD semua modul konten, status Draft/Diterbitkan/Diarsipkan, pratinjau draft, upload foto ke Cloudinary, kategori,
+CRUD semua modul konten, status Draft/Diterbitkan/Diarsipkan, pratinjau draft, upload foto langsung ke database (foto ≤15 MB diperkecil otomatis di browser), kategori,
 akun pengguna (5 peran, hanya Super Admin), ganti password wajib untuk akun baru, riwayat perubahan, ekspor cadangan JSON.
 
 **Login Perangkat Desa:** tombol **"Login sebagai Perangkat Desa"** di tab *Tentang Desa* pada halaman `/profil`.
@@ -73,10 +73,8 @@ npm run build
 
 1. **Neon** (neon.tech) → buat project PostgreSQL. Salin dua connection string:
    *pooled* untuk `DATABASE_URL` dan *direct* untuk `DIRECT_URL`.
-2. **Cloudinary** (cloudinary.com) → ambil `Cloud name`, `API Key`, `API Secret`.
-   Tanpa ini, upload foto belum aktif, tetapi admin masih bisa menempel tautan gambar HTTPS.
-   Bila ingin mengunggah **PDF** (lembar evakuasi), aktifkan di Cloudinary: *Settings → Security → Allow delivery of PDF and ZIP files*.
-   Ukuran unggahan dibatasi 4 MB per berkas; kecilkan foto dulu bila lebih besar.
+2. **Foto & PDF** tidak butuh layanan tambahan: berkas disimpan di database Neon dan disajikan lewat `/media/<id>`.
+   Foto sampai 15 MB diperkecil otomatis di browser (maks. 2000 px); PDF maksimal 4 MB.
 3. **AUTH_SECRET** → buat dengan `openssl rand -base64 48` (minimal 32 karakter).
 
 Isi nilai-nilai itu di `.env` (lokal) dan di Vercel (lihat di bawah). **Jangan commit `.env` ke GitHub.**
@@ -93,9 +91,8 @@ Isi nilai-nilai itu di `.env` (lokal) dan di Vercel (lihat di bawah). **Jangan c
 2. Unggah proyek ke repositori GitHub (private disarankan).
 3. Di [vercel.com](https://vercel.com) → **Add New → Project** → pilih repositori. Framework otomatis terdeteksi Next.js.
 4. Buka **Settings → Environment Variables**, tambahkan:
-   `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET`, `NEXT_PUBLIC_SITE_URL` (alamat domain Anda, tanpa `/` di akhir),
-   `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`.
-5. Klik **Deploy**. Setelah selesai, buka website → klik © di footer 3 kali → login dengan akun seed.
+   `DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET`, `NEXT_PUBLIC_SITE_URL` (alamat domain Anda, tanpa `/` di akhir).
+5. Klik **Deploy**. Setelah selesai, buka website → buka `/admin/login` → login dengan akun seed.
 6. Setelah punya domain sendiri, tambahkan di **Settings → Domains** lalu perbarui `NEXT_PUBLIC_SITE_URL`.
 
 > `SEED_*` hanya dipakai saat menjalankan seed di komputer Anda; tidak perlu dimasukkan ke Vercel.
@@ -235,7 +232,7 @@ tests/             tes unit vitest
 src/app/(public)/  halaman publik       src/app/admin/   dashboard admin
 src/app/api/       upload, pencarian    src/actions/     server actions (simpan, login, akun)
 src/lib/           modules.ts (konfigurasi modul), form.ts (validasi), publish.ts (aturan terbit),
-                   auth.ts/jwt.ts, permissions.ts (can()), queries.ts, cloudinary.ts, audit.ts,
+                   auth.ts/jwt.ts, permissions.ts (can()), queries.ts, audit.ts,
                    week.ts, stats.ts, village-stats.ts, report-access.ts, report-validation.ts, indicators.ts, officials.ts
 src/components/    komponen publik & admin
 ```

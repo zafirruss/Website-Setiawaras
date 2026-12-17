@@ -2,9 +2,10 @@
 // Dipakai di server (validasi ulang semua input, PRD 11.1 dan 13.1).
 import { z } from "zod";
 import type { FieldDef } from "@/lib/modules";
-import { isAllowedMapsUrl, isHttpsUrl } from "@/lib/utils";
+import { isAllowedMapsUrl, isHttpsUrl, isLocalImage } from "@/lib/utils";
 
-const PHONE = /^[+0-9()\-\s]{6,20}$/;
+// Minimal 3 karakter agar nomor darurat pendek (112, 119, 113) bisa disimpan di kontak darurat.
+const PHONE = /^[+0-9()\-\s]{3,20}$/;
 
 function str(label: string, max: number) {
   return z
@@ -41,7 +42,7 @@ function fieldSchema(f: FieldDef): z.ZodTypeAny {
         .transform(blankToNull);
     case "image":
       return str(label, 500)
-        .refine((v) => v === "" || isHttpsUrl(v) || v.startsWith("/images/"), `${label} harus berupa tautan HTTPS atau hasil unggahan.`)
+        .refine((v) => v === "" || isHttpsUrl(v) || isLocalImage(v), `${label} harus berupa tautan HTTPS atau hasil unggahan.`)
         .transform(blankToNull);
     case "media": {
       const base = str(label, 60);

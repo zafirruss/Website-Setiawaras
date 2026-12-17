@@ -9,6 +9,7 @@ import { requireUser } from "@/lib/auth";
 import { MODULES } from "@/lib/modules";
 import { can, ROLE_LABEL } from "@/lib/permissions";
 import { pendingCountFor } from "@/lib/reports";
+import { getSiteSettings } from "@/lib/site-settings-server";
 
 export const metadata: Metadata = { title: { default: "Dashboard Admin", template: "%s | Admin Setiawaras" }, robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -16,7 +17,7 @@ export const dynamic = "force-dynamic";
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   const r = user.role;
-  const pending = await pendingCountFor(user);
+  const [pending, site] = await Promise.all([pendingCountFor(user), getSiteSettings()]);
   const seesReports = can(r, "report.submit") || can(r, "report.viewAll") || can(r, "report.viewApproved");
   const content = can(r, "content.edit");
   const items: NavItem[] = [
@@ -34,6 +35,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     ...(content
       ? [
           { href: "/admin/profil", label: "Profil Desa", icon: "home", section: "KONTEN WEBSITE" },
+          ...(can(r, "content.publish") ? [{ href: "/admin/tampilan", label: "Tampilan Website", icon: "image" }] : []),
           ...MODULES.map((m) => ({ href: `/admin/${m.key}`, label: m.label, icon: m.icon })),
           { href: "/admin/kategori", label: "Kategori", icon: "tag" },
         ]
@@ -54,18 +56,26 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     <div className="admin-shell">
       <aside className="admin-sidebar">
         <Link href="/" className="brand" aria-label="Lihat website">
-          <span className="brand-mark">
-            <Icon name="leaf" size={29} />
-            <i />
+          <span className={`brand-mark ${site.logoImage ? "has-logo" : ""}`}>
+            {site.logoImage ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={site.logoImage} alt="" />
+            ) : (
+              <>
+                <Icon name="leaf" size={29} />
+                <i />
+              </>
+            )}
           </span>
           <span>
-            SETIAWARAS<small>Dashboard Pengelola</small>
+            {site.brandName}
+            <small>Dashboard Pengelola</small>
           </span>
         </Link>
         <div className="admin-sidebar-label">MENU PENGELOLA</div>
         <AdminNav items={items} />
         <div className="admin-sidebar-bottom">
-          <span className="small-tag">DESA SETIAWARAS</span>
+          <span className="small-tag">{/^DESA /.test(site.brandName) ? site.brandName : `DESA ${site.brandName}`}</span>
           <p>Perubahan yang diterbitkan langsung tampil di website.</p>
           <Link className="text-link" href="/" target="_blank">
             Lihat website

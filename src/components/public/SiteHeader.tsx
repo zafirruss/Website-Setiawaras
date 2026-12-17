@@ -4,12 +4,22 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Icon from "@/components/Icon";
-import { Brand } from "@/components/public/ui";
+import { Brand, toHref, type BrandInfo } from "@/components/public/ui";
 import { menuItems, pageInfo, profileMenu } from "@/lib/site";
 import type { Entry } from "@/lib/queries";
 import { optimizeImage } from "@/lib/utils";
 
-export default function SiteHeader({ location }: { location: string }) {
+export default function SiteHeader({
+  location,
+  brand,
+  topbarText,
+  button,
+}: {
+  location: string;
+  brand: BrandInfo;
+  topbarText: string;
+  button: { text: string; href: string };
+}) {
   const pathname = usePathname();
   const page = pathname.split("/")[1] ?? "";
   const isHome = pathname === "/";
@@ -88,7 +98,7 @@ export default function SiteHeader({ location }: { location: string }) {
         <div className="container topbar-inner">
           <span>
             <Icon name="leaf" size={13} />
-            Selamat datang di ruang digital Desa Setiawaras
+            {topbarText}
           </span>
           <div>
             <span className="top-location">
@@ -104,7 +114,7 @@ export default function SiteHeader({ location }: { location: string }) {
       </div>
       <header>
         <div className="container header-inner">
-          <Brand />
+          <Brand brand={brand} />
           <nav className={mobileOpen ? "nav-open" : ""} aria-label="Navigasi utama">
             <Link className={isHome ? "active" : ""} href="/">
               Beranda
@@ -151,8 +161,8 @@ export default function SiteHeader({ location }: { location: string }) {
             <button className="icon-button search-button" aria-label="Cari informasi desa" onClick={() => setSearchOpen(true)}>
               <Icon name="search" size={21} />
             </button>
-            <Link className="button" href="/wisata">
-              Jelajahi Desa
+            <Link className="button" href={toHref(button.href)}>
+              {button.text}
               <Icon name="arrow" size={17} />
             </Link>
             <button

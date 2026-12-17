@@ -14,6 +14,7 @@ export async function GET(request: Request) {
 
   const all = {
     villageProfile: () => prisma.villageProfile.findMany(),
+    siteSetting: () => prisma.siteSetting.findMany(),
     contentCategory: () => prisma.contentCategory.findMany(),
     cultureArticle: () => prisma.cultureArticle.findMany(),
     umkm: () => prisma.umkm.findMany(),

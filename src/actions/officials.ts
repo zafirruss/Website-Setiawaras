@@ -8,7 +8,7 @@ import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { exceedsDepth, MAX_DEPTH, wouldCreateCycle } from "@/lib/officials";
-import { isHttpsUrl } from "@/lib/utils";
+import { isHttpsUrl, isLocalImage } from "@/lib/utils";
 import type { ActionState } from "@/lib/types";
 
 function go(path: string, msg: string, isError = false): never {
@@ -30,7 +30,7 @@ const schema = z.object({
   position: z.string().trim().min(2, "Jabatan wajib diisi.").max(120),
   parentId: opt(40),
   displayOrder: z.coerce.number().int().min(0).max(9999),
-  photoUrl: opt(500).refine((v) => v === null || isHttpsUrl(v) || v.startsWith("/images/"), "Foto harus tautan HTTPS atau hasil unggahan."),
+  photoUrl: opt(500).refine((v) => v === null || isHttpsUrl(v) || isLocalImage(v), "Foto harus tautan HTTPS atau hasil unggahan."),
   photoAlt: opt(200),
   termStart: date,
   termEnd: date,

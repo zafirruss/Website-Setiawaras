@@ -5,8 +5,9 @@ import "./globals.css";
 const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm", display: "swap" });
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
 import { siteUrl } from "@/lib/site";
+import { getSiteSettings } from "@/lib/site-settings-server";
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
     default: "Desa Setiawaras — Harmoni Alam, Hangatnya Kebersamaan",
@@ -25,6 +26,16 @@ export const metadata: Metadata = {
     images: [{ url: "/images/setiawaras-landscape.webp" }],
   },
 };
+
+/** Favicon dan gambar pratinjau tautan (WhatsApp/Facebook) mengikuti menu "Tampilan Website". */
+export async function generateMetadata(): Promise<Metadata> {
+  const s = await getSiteSettings();
+  return {
+    ...baseMetadata,
+    icons: { icon: s.faviconImage || "/favicon.png" },
+    openGraph: { ...baseMetadata.openGraph, images: [{ url: s.heroImage }] },
+  };
+}
 
 export const viewport: Viewport = {
   width: "device-width",

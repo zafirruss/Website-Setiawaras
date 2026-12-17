@@ -3,6 +3,8 @@ import Icon from "@/components/Icon";
 import { PageHero } from "@/components/public/ui";
 import { getProfile } from "@/lib/queries";
 import { pageInfo } from "@/lib/site";
+import { pageText } from "@/lib/site-settings";
+import { getSiteSettings } from "@/lib/site-settings-server";
 import { telHref, whatsappHref } from "@/lib/utils";
 
 export const revalidate = 300;
@@ -10,7 +12,7 @@ export const metadata: Metadata = { title: "Kontak Desa", description: pageInfo.
 
 export default async function ContactPage() {
   const p = await getProfile();
-  const info = pageInfo.kontak;
+  const info = pageText(await getSiteSettings(), "kontak");
   const place = [p?.address, p?.subdistrict && `Kec. ${p.subdistrict}`, p?.regency, p?.province].filter(Boolean).join(", ");
   const cards = [
     {

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/Icon";
 import TrendChart from "@/components/public/TrendChart";
-import type { Masked, PublicStats } from "@/lib/stats";
+import type { Masked, PublicDusun, PublicStats } from "@/lib/stats";
 
 const POLL_MS = 30_000;
 const nf = new Intl.NumberFormat("id-ID");
@@ -60,6 +60,102 @@ function Tile({ label, icon, children, sub }: { label: string; icon: string; chi
       <strong>{children}</strong>
       {sub && <small>{sub}</small>}
     </div>
+  );
+}
+
+/**
+ * Penduduk per dusun: daftar dusun yang bisa diklik; rincian dusun terpilih tampil di panel.
+ * Total desa di atas adalah jumlah semua dusun, jadi ikut berubah setiap kali data dusun berubah.
+ */
+function DusunPopulation({ dusuns, total }: { dusuns: PublicDusun[]; total: number | null }) {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  if (dusuns.length === 0) return null;
+  // Bila dusun terpilih dinonaktifkan/hilang saat pembaruan, panel ditutup.
+  const selected = dusuns.find((d) => d.id === selectedId) ?? null;
+  const panelId = "dusun-population-panel";
+
+  return (
+    <section className="dusun-pop" aria-labelledby="dusun-pop-title">
+      <div className="dusun-pop-head">
+        <h3 id="dusun-pop-title">Penduduk per dusun</h3>
+        <p>Klik nama dusun untuk melihat jumlah penduduknya. Total desa merupakan jumlah dari seluruh dusun.</p>
+      </div>
+      <div className="dusun-pop-list" role="group" aria-label="Pilih dusun">
+        {dusuns.map((d) => {
+          const active = d.id === selected?.id;
+          return (
+            <button
+              key={d.id}
+              type="button"
+              className={`dusun-pop-btn ${active ? "is-active" : ""}`}
+              aria-pressed={active}
+              aria-controls={panelId}
+              onClick={() => setSelectedId(active ? null : d.id)}
+            >
+              <Icon name="pin" size={16} />
+              <span>{d.name}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div id={panelId} className="dusun-pop-panel" aria-live="polite">
+        {!selected ? (
+          <p className="dusun-pop-hint">
+            <Icon name="info" size={16} />
+            Pilih salah satu dusun di atas.
+          </p>
+        ) : !selected.population ? (
+          <p className="dusun-pop-hint">
+            <Icon name="info" size={16} />
+            Data awal penduduk {selected.name} belum diisi, sehingga belum ikut dihitung ke total desa.
+          </p>
+        ) : (
+          <>
+            <div className="dusun-pop-title">
+              <strong>{selected.name}</strong>
+              {selected.lastApproved && <small>Laporan terakhir disetujui: minggu ke-{selected.lastApproved.week} tahun {selected.lastApproved.year}</small>}
+            </div>
+            <dl className="dusun-pop-stats">
+              <div>
+                <dt>Jumlah penduduk</dt>
+                <dd>
+                  <AnimatedNumber value={selected.population.total} /> <small>jiwa</small>
+                </dd>
+              </div>
+              <div>
+                <dt>Laki-laki</dt>
+                <dd>
+                  <AnimatedNumber value={selected.population.male} /> <small>jiwa</small>
+                </dd>
+              </div>
+              <div>
+                <dt>Perempuan</dt>
+                <dd>
+                  <AnimatedNumber value={selected.population.female} /> <small>jiwa</small>
+                </dd>
+              </div>
+              <div>
+                <dt>Jumlah KK</dt>
+                <dd>
+                  <AnimatedNumber value={selected.population.households} /> <small>KK</small>
+                </dd>
+              </div>
+            </dl>
+            {selected.share !== null && total !== null && (
+              <div className="dusun-pop-share">
+                <span>
+                  {pctFmt(selected.share)} dari total penduduk desa ({nf.format(total)} jiwa)
+                </span>
+                <div className="dusun-pop-bar" aria-hidden="true">
+                  <i style={{ width: `${Math.min(100, selected.share)}%` }} />
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -157,7 +253,7 @@ export default function LiveDashboard({ initial }: { initial: PublicStats }) {
 
       <div className="stat-tiles">
         <Tile
-          label="Jumlah penduduk"
+          label="Jumlah penduduk desa"
           icon="users"
           sub={
             s.population ? (
@@ -214,21 +310,9 @@ export default function LiveDashboard({ initial }: { initial: PublicStats }) {
         </Tile>
       </div>
 
-      <div className="trend-grid-wrap">
-        <TrendChart
-          title="Prevalensi stunting (%)"
-          unit="%"
-          format={pctFmt}
-          note="12 minggu terakhir. Titik kosong: jumlah kasus di bawah 5 disamarkan."
-          points={s.trend.map((t) => ({ label: t.label, start: t.start, value: t.stuntingPct }))}
-        />
-        <TrendChart
-          title="Kasus penyakit baru per minggu"
-          unit="kasus"
-          format={(v) => nf.format(Math.round(v))}
-          note="ISPA, diare, DBD, dan lainnya."
-          points={s.trend.map((t) => ({ label: t.label, start: t.start, value: t.disease }))}
-        />
+      <DusunPopulation dusuns={s.dusuns ?? []} total={s.population?.total ?? null} />
+
+      <div className="trend-grid-wrap trend-grid-single">
         <TrendChart
           title="Jumlah penduduk"
           unit="jiwa"

@@ -89,7 +89,9 @@ describe("stats.ts", () => {
     expect(pub.stunting?.prevalence).toBe(12);
     expect(pub.stunting?.prevalenceLabel).toBe("12,0%");
     expect(JSON.stringify(pub)).not.toContain("rahasia");
-    expect(JSON.stringify(pub)).not.toContain("Dusun A");
+    // Rincian per dusun hanya berisi jumlah penduduk, bukan indikator kesehatan.
+    expect(pub.dusuns).toEqual([{ id: "A", name: "Dusun A", population: { male: 100, female: 100, households: 50, total: 200 }, share: 100, lastApproved: { year: 2026, week: 42 } }]);
+    expect(Object.keys(pub.dusuns[0])).not.toContain("stock");
     expect(pub.others.map((o) => o.key)).toEqual(["umkm_aktif"]);
   });
 
@@ -113,6 +115,24 @@ describe("stats.ts", () => {
     const after = computeVillageStats({ dusuns: [D("A")], indicators, reports: [a], adjustments: [] });
     expect(before.stock.balita_terdata).toBe(60);
     expect(after.stock.balita_terdata).toBe(50);
+    expect(after.version).not.toBe(before.version);
+  });
+
+  it("penduduk per dusun: total desa = jumlah dusun, porsi per dusun, dusun tanpa data awal tidak dihitung", () => {
+    const reports = [R("A", 42, { lahir_laki: 2 }), R("B", 42, { pindah_keluar_perempuan: 4 })];
+    const pub = toPublicStats(
+      computeVillageStats({ dusuns: [D("A"), D("B"), D("C", { baselineDate: null })], indicators, reports, adjustments: [] }),
+      indicators,
+    );
+    expect(pub.population?.total).toBe(398); // 202 + 196
+    expect(pub.dusuns.map((d) => d.population?.total ?? null)).toEqual([202, 196, null]);
+    expect(pub.dusuns.reduce((s, d) => s + (d.population?.total ?? 0), 0)).toBe(pub.population?.total);
+    expect(pub.dusuns.map((d) => d.share)).toEqual([50.8, 49.2, null]);
+  });
+
+  it("versi berubah saat data awal dusun diubah walau tanpa laporan baru", () => {
+    const before = computeVillageStats({ dusuns: [D("A")], indicators, reports: [], adjustments: [] });
+    const after = computeVillageStats({ dusuns: [D("A", { baselineMale: 120 })], indicators, reports: [], adjustments: [] });
     expect(after.version).not.toBe(before.version);
   });
 

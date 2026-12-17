@@ -236,6 +236,15 @@ model Media {
 
   galleryItems GalleryItem[]
   guides       DisasterGuide[]
+  blob         MediaBlob?
+}
+
+// Isi berkas yang diunggah langsung ke database (tanpa layanan luar seperti Cloudinary).
+// Dipisah dari Media agar daftar galeri tidak ikut memuat isi berkas. Disajikan lewat /media/<id>.
+model MediaBlob {
+  mediaId String @id
+  media   Media  @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  data    Bytes
 }
 
 model GalleryItem {
@@ -528,4 +537,15 @@ model VillageOfficial {
   updatedAt      DateTime          @updatedAt
 
   @@index([status, parentId])
+}
+
+/**
+ * ───────────── Tampilan website ─────────────
+ * Satu baris (id "main") berisi teks & foto header, beranda, footer, dan judul halaman
+ * yang diubah operator dari menu "Tampilan Website". Kunci yang tidak ada memakai nilai bawaan.
+ */
+model SiteSetting {
+  id        String   @id @default("main")
+  data      Json     @default("{}")
+  updatedAt DateTime @updatedAt
 }

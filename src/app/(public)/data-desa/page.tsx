@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { PageHero } from "@/components/public/ui";
 import LiveDashboard from "@/components/public/LiveDashboard";
 import { pageInfo } from "@/lib/site";
+import { pageText } from "@/lib/site-settings";
+import { getSiteSettings } from "@/lib/site-settings-server";
 import { getVillageStatsSafe } from "@/lib/village-stats";
 
 // Diperbarui otomatis saat laporan disetujui (revalidateTag/revalidatePath); 60 detik sebagai jaring pengaman.
@@ -13,7 +15,7 @@ export const metadata: Metadata = {
 
 export default async function DataDesaPage() {
   const stats = await getVillageStatsSafe();
-  const info = pageInfo["data-desa"];
+  const info = pageText(await getSiteSettings(), "data-desa");
   return (
     <>
       <PageHero eyebrow={info.eyebrow} title={info.title} desc={info.desc} icon="chart" crumbs={[{ label: "Profil Desa", href: "/profil" }, { label: "Data Desa" }]} />

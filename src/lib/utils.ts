@@ -62,6 +62,11 @@ export function optimizeImage(url: string, width = 900): string {
   return url.replace("/upload/", `/upload/f_auto,q_auto,w_${width}/`);
 }
 
+/** Gambar milik website sendiri: berkas bawaan (/images/...) atau hasil unggahan (/media/<id>.<ext>). */
+export function isLocalImage(value: string): boolean {
+  return /^\/images\/[\w.-]+$/.test(value) || /^\/media\/[a-z0-9]+\.(jpg|png|webp|pdf)$/i.test(value);
+}
+
 export function isHttpsUrl(value: string): boolean {
   try {
     const url = new URL(value);

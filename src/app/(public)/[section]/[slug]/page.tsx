@@ -4,6 +4,8 @@ import DetailView from "@/components/public/DetailView";
 import { PageHero } from "@/components/public/ui";
 import { getDetail, relatedEntries, toEntry } from "@/lib/queries";
 import { ENTRY_TYPES, menuItems, pageInfo, type EntryType } from "@/lib/site";
+import { pageText } from "@/lib/site-settings";
+import { getSiteSettings } from "@/lib/site-settings-server";
 import { optimizeImage } from "@/lib/utils";
 
 export const revalidate = 300;
@@ -36,7 +38,7 @@ export default async function DetailPage({ params }: { params: Params }) {
   if (!data) notFound();
   const entry = toEntry(type, data);
   const related = await relatedEntries(type, slug);
-  const info = pageInfo[type];
+  const info = pageText(await getSiteSettings(), type);
   return (
     <>
       <PageHero

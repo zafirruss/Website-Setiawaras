@@ -15,22 +15,61 @@ export function LinkButton({
   outline?: boolean;
 }) {
   return (
-    <Link className={`button ${light ? "lime" : ""} ${outline ? "outline" : ""}`} href={`/${to}`}>
+    <Link
+      className={`button ${light ? "lime" : ""} ${outline ? "outline" : ""}`}
+      href={toHref(to)}
+    >
       {children}
       <Icon name="arrow" size={17} />
     </Link>
   );
 }
 
-export function Brand({ light = false }: { light?: boolean }) {
+/** Ubah "wisata" menjadi "/wisata"; tautan "/..." dan "https://..." dibiarkan. */
+export function toHref(to: string): string {
+  return to.startsWith("/") || to.startsWith("https://") ? to : `/${to}`;
+}
+
+/** Teks dengan baris baru (Enter) ditampilkan sebagai pindah baris. */
+export function Lines({ text }: { text: string }) {
+  const parts = text.split("\n");
   return (
-    <Link href="/" className={`brand ${light ? "brand-light" : ""}`} aria-label="Desa Setiawaras, beranda">
-      <span className="brand-mark">
-        <Icon name="leaf" size={29} />
-        <i />
+    <>
+      {parts.map((line, i) => (
+        <span key={i} style={{ display: "contents" }}>
+          {i > 0 && <br />}
+          {line}
+        </span>
+      ))}
+    </>
+  );
+}
+
+export type BrandInfo = { name: string; tagline: string; logo?: string };
+
+const DEFAULT_BRAND: BrandInfo = { name: "SETIAWARAS", tagline: "Harmoni Alam, Hangatnya Kebersamaan" };
+
+export function Brand({ light = false, brand = DEFAULT_BRAND }: { light?: boolean; brand?: BrandInfo }) {
+  return (
+    <Link
+      href="/"
+      className={`brand ${light ? "brand-light" : ""}`}
+      aria-label={`${brand.name}, beranda`}
+    >
+      <span className={`brand-mark ${brand.logo ? "has-logo" : ""}`}>
+        {brand.logo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={optimizeImage(brand.logo, 120)} alt="" />
+        ) : (
+          <>
+            <Icon name="leaf" size={29} />
+            <i />
+          </>
+        )}
       </span>
       <span>
-        SETIAWARAS<small>Harmoni Alam, Hangatnya Kebersamaan</small>
+        {brand.name}
+        <small>{brand.tagline}</small>
       </span>
     </Link>
   );
@@ -74,7 +113,12 @@ export function Card({ entry }: { entry: Entry }) {
     <Link className="content-card" href={`/${entry.type}/${entry.id}`}>
       <div className="card-image">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={optimizeImage(entry.image, 700)} alt="" loading="lazy" decoding="async" />
+        <img
+          src={optimizeImage(entry.image, 700)}
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
         <span className="category-label">{entry.category}</span>
         <span className="image-arrow">
           <Icon name="diagonal" size={20} />
@@ -82,7 +126,16 @@ export function Card({ entry }: { entry: Entry }) {
       </div>
       <div className="card-body">
         <div className="card-meta">
-          <Icon name={entry.type === "berita" ? "calendar" : entry.type === "tanaman-obat" ? "leaf" : "pin"} size={13} />
+          <Icon
+            name={
+              entry.type === "berita"
+                ? "calendar"
+                : entry.type === "tanaman-obat"
+                  ? "leaf"
+                  : "pin"
+            }
+            size={13}
+          />
           {entry.meta}
         </div>
         <h3>{entry.title}</h3>
@@ -101,13 +154,15 @@ export function SafetyNote({ kind }: { kind: "plant" | "evacuation" }) {
       <p>
         {kind === "plant" ? (
           <>
-            <strong>Informasi edukatif, bukan pengganti nasihat medis.</strong> Website ini tidak memberikan diagnosis
-            maupun resep. Konsultasikan keluhan kepada tenaga kesehatan, terutama bila berat atau berlanjut.
+            <strong>Informasi edukatif, bukan pengganti nasihat medis.</strong>{" "}
+            Website ini tidak memberikan diagnosis maupun resep. Konsultasikan
+            keluhan kepada tenaga kesehatan, terutama bila berat atau berlanjut.
           </>
         ) : (
           <>
-            <strong>Kesiapsiagaan, bukan peringatan real-time.</strong> Panduan ini tidak menggantikan arahan resmi
-            BPBD dan petugas setempat saat bencana terjadi. Ikuti selalu instruksi petugas.
+            <strong>Kesiapsiagaan, bukan peringatan real-time.</strong> Panduan
+            ini tidak menggantikan arahan resmi BPBD dan petugas setempat saat
+            bencana terjadi. Ikuti selalu instruksi petugas.
           </>
         )}
       </p>
@@ -115,7 +170,15 @@ export function SafetyNote({ kind }: { kind: "plant" | "evacuation" }) {
   );
 }
 
-export function EmptyState({ title, text, children }: { title: string; text: string; children?: React.ReactNode }) {
+export function EmptyState({
+  title,
+  text,
+  children,
+}: {
+  title: string;
+  text: string;
+  children?: React.ReactNode;
+}) {
   return (
     <div className="empty-state">
       <Icon name="leaf" size={36} />
@@ -201,7 +264,11 @@ export function PageHero({
           {crumbs.map((c) => (
             <span key={c.label} style={{ display: "contents" }}>
               <span>/</span>
-              {c.href ? <Link href={c.href}>{c.label}</Link> : <span>{c.label}</span>}
+              {c.href ? (
+                <Link href={c.href}>{c.label}</Link>
+              ) : (
+                <span>{c.label}</span>
+              )}
             </span>
           ))}
         </nav>

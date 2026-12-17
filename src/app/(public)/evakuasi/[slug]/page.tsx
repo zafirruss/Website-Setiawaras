@@ -4,6 +4,8 @@ import EvacuationView from "@/components/public/EvacuationView";
 import { PageHero } from "@/components/public/ui";
 import { getGuides } from "@/lib/queries";
 import { pageInfo } from "@/lib/site";
+import { pageText } from "@/lib/site-settings";
+import { getSiteSettings } from "@/lib/site-settings-server";
 
 export const revalidate = 300;
 
@@ -20,7 +22,7 @@ export default async function EvacuationGuidePage({ params }: { params: Params }
   const guides = await getGuides();
   const selected = guides.find((g) => g.slug === slug);
   if (!selected) notFound();
-  const info = pageInfo.evakuasi;
+  const info = pageText(await getSiteSettings(), "evakuasi");
   return (
     <>
       <PageHero variant="evac" eyebrow={info.eyebrow} title={info.title} desc={info.desc} icon="shield" crumbs={[{ label: info.eyebrow, href: "/evakuasi" }, { label: selected.hazardType }]} />

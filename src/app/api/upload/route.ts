@@ -3,11 +3,11 @@ import { getCurrentUser } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/db";
 import { audit } from "@/lib/audit";
-import { cloudinaryConfigured, uploadToCloudinary } from "@/lib/cloudinary";
 
 export const runtime = "nodejs";
 
-// Fungsi serverless Vercel membatasi isi permintaan sekitar 4,5 MB, jadi batasnya 4 MB.
+// Fungsi serverless Vercel membatasi isi permintaan sekitar 4,5 MB, jadi batas di server 4 MB.
+// Foto sampai 15 MB tetap bisa dipilih: browser mengecilkannya dulu (lihat UploadFields) sebelum dikirim.
 const MAX_IMAGE = 4 * 1024 * 1024;
 const MAX_PDF = 4 * 1024 * 1024;
 
@@ -39,13 +39,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Permintaan ditolak." }, { status: 403 });
   }
 
-  if (!cloudinaryConfigured()) {
-    return NextResponse.json(
-      { error: "Penyimpanan foto belum dikonfigurasi (Cloudinary). Atau tempel tautan gambar HTTPS pada kolom tautan." },
-      { status: 503 },
-    );
-  }
-
   const form = await request.formData().catch(() => null);
   const file = form?.get("file");
   const accept = form?.get("accept") === "doc" ? "doc" : "image";
@@ -64,20 +57,23 @@ export async function POST(request: Request) {
   }
   const limit = kind === "pdf" ? MAX_PDF : MAX_IMAGE;
   if (file.size > limit) {
-    return NextResponse.json({ error: `Ukuran berkas maksimal ${limit / 1024 / 1024} MB.` }, { status: 400 });
+    return NextResponse.json(
+      { error: kind === "pdf" ? `Ukuran PDF maksimal ${limit / 1024 / 1024} MB.` : "Foto terlalu besar. Coba pilih foto lain." },
+      { status: 400 },
+    );
   }
 
   try {
-    const uploaded = await uploadToCloudinary(file, { limitSize: kind !== "pdf" });
-    const media = await prisma.media.create({
-      data: {
-        url: uploaded.url,
-        publicId: uploaded.publicId,
-        fileName: file.name.slice(0, 200),
-        mimeType: MIME[kind],
-        sizeBytes: uploaded.bytes,
-        uploadedById: user.id,
-      },
+    const fileName = file.name.slice(0, 200);
+    // Berkas disimpan langsung di database website (tanpa layanan luar), disajikan lewat /media/<id>.
+    const data = Buffer.from(await file.arrayBuffer());
+    const ext = kind === "jpeg" ? "jpg" : kind;
+    const media = await prisma.$transaction(async (tx) => {
+      const created = await tx.media.create({
+        data: { url: "", fileName, mimeType: MIME[kind], sizeBytes: data.length, uploadedById: user.id },
+      });
+      await tx.mediaBlob.create({ data: { mediaId: created.id, data } });
+      return tx.media.update({ where: { id: created.id }, data: { url: `/media/${created.id}.${ext}` } });
     });
     await audit({ actor: user, action: "UPLOAD", entityType: "media", entityId: media.id, summary: `Mengunggah ${file.name.slice(0, 80)}` });
     return NextResponse.json({ id: media.id, url: media.url, fileName: media.fileName, mimeType: media.mimeType });
