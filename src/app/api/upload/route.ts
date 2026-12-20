@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { can } from "@/lib/permissions";
-import { prisma } from "@/lib/db";
+import { prisma, retryTransaction } from "@/lib/db";
 import { audit } from "@/lib/audit";
 
 export const runtime = "nodejs";
@@ -68,13 +68,15 @@ export async function POST(request: Request) {
     // Berkas disimpan langsung di database website (tanpa layanan luar), disajikan lewat /media/<id>.
     const data = Buffer.from(await file.arrayBuffer());
     const ext = kind === "jpeg" ? "jpg" : kind;
-    const media = await prisma.$transaction(async (tx) => {
-      const created = await tx.media.create({
-        data: { url: "", fileName, mimeType: MIME[kind], sizeBytes: data.length, uploadedById: user.id },
-      });
-      await tx.mediaBlob.create({ data: { mediaId: created.id, data } });
-      return tx.media.update({ where: { id: created.id }, data: { url: `/media/${created.id}.${ext}` } });
-    });
+    const media = await retryTransaction(() =>
+      prisma.$transaction(async (tx) => {
+        const created = await tx.media.create({
+          data: { url: "", fileName, mimeType: MIME[kind], sizeBytes: data.length, uploadedById: user.id },
+        });
+        await tx.mediaBlob.create({ data: { mediaId: created.id, data } });
+        return tx.media.update({ where: { id: created.id }, data: { url: `/media/${created.id}.${ext}` } });
+      }),
+    );
     await audit({ actor: user, action: "UPLOAD", entityType: "media", entityId: media.id, summary: `Mengunggah ${file.name.slice(0, 80)}` });
     return NextResponse.json({ id: media.id, url: media.url, fileName: media.fileName, mimeType: media.mimeType });
   } catch (error) {

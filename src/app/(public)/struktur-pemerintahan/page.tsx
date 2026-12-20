@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Icon from "@/components/Icon";
+import OrgFinder from "@/components/public/OrgFinder";
 import { EmptyState, PageHero } from "@/components/public/ui";
-import { prisma, safe } from "@/lib/db";
+import { critical, prisma } from "@/lib/db";
 import { buildVisibleTree, initials, splitRoots, type Tree } from "@/lib/officials";
 import { pageInfo } from "@/lib/site";
 import { pageText } from "@/lib/site-settings";
@@ -118,7 +119,7 @@ function OrgList({ nodes, depth = 0 }: { nodes: Tree<Official>[]; depth?: number
 }
 
 export default async function StructurePage() {
-  const rows = await safe(
+  const rows = await critical(
     () =>
       prisma.villageOfficial.findMany({
         where: { status: "PUBLISHED" },
@@ -152,6 +153,7 @@ export default async function StructurePage() {
           <EmptyState title="Struktur sedang disiapkan" text="Susunan perangkat desa akan ditampilkan setelah dikonfirmasi pemerintah desa." />
         ) : (
           <>
+            <OrgFinder />
             <div className="org-tree" aria-label="Bagan struktur pemerintahan desa">
               <OrgTree nodes={main} />
             </div>

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { Prisma, type Status } from "@prisma/client";
 import { z } from "zod";
-import { prisma } from "@/lib/db";
+import { prisma, retryTransaction } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { exceedsDepth, MAX_DEPTH, wouldCreateCycle } from "@/lib/officials";
@@ -119,10 +119,12 @@ export async function deleteOfficial(fd: FormData): Promise<void> {
   if (!row) go("/admin/struktur", "Data tidak ditemukan.", true);
   if (row!.status !== "ARCHIVED") go("/admin/struktur", "Arsipkan terlebih dahulu sebelum menghapus.", true);
   // Bawahan dipindah ke atasan dari jabatan yang dihapus agar bagan tidak terputus.
-  await prisma.$transaction([
-    prisma.villageOfficial.updateMany({ where: { parentId: id }, data: { parentId: row!.parentId } }),
-    prisma.villageOfficial.delete({ where: { id } }),
-  ]);
+  await retryTransaction(() =>
+    prisma.$transaction([
+      prisma.villageOfficial.updateMany({ where: { parentId: id }, data: { parentId: row!.parentId } }),
+      prisma.villageOfficial.delete({ where: { id } }),
+    ]),
+  );
   await audit({ actor, action: "DELETE", entityType: "struktur", entityId: id, summary: `Menghapus jabatan ${row!.position}: ${row!.name}` });
   revalidatePath("/struktur-pemerintahan");
   go("/admin/struktur", "Jabatan dihapus. Bawahannya dipindah ke atasan sebelumnya.");

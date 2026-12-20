@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Icon from "@/components/Icon";
+import FeedbackComposer from "@/components/public/FeedbackComposer";
+import { CopyButton } from "@/components/public/Interactive";
 import { PageHero } from "@/components/public/ui";
 import { getProfile } from "@/lib/queries";
 import { pageInfo } from "@/lib/site";
@@ -11,7 +13,7 @@ export const revalidate = 300;
 export const metadata: Metadata = { title: "Kontak Desa", description: pageInfo.kontak.desc };
 
 export default async function ContactPage() {
-  const p = await getProfile();
+  const p = await getProfile({ strict: true });
   const info = pageText(await getSiteSettings(), "kontak");
   const place = [p?.address, p?.subdistrict && `Kec. ${p.subdistrict}`, p?.regency, p?.province].filter(Boolean).join(", ");
   const cards = [
@@ -20,7 +22,7 @@ export default async function ContactPage() {
       title: "Hubungi Desa",
       body: p?.officialContact ? (
         <>
-          <a href={telHref(p.officialContact)}>{p.officialContact}</a>
+          <a href={telHref(p.officialContact)}>{p.officialContact}</a> <CopyButton text={p.officialContact} label="Salin" />
           {p.officialWhatsapp && (
             <>
               <br />
@@ -38,13 +40,25 @@ export default async function ContactPage() {
     {
       icon: "mail",
       title: "Kirim Email",
-      body: p?.officialEmail ? <a href={`mailto:${p.officialEmail}`}>{p.officialEmail}</a> : "Alamat email resmi masih dalam proses konfirmasi bersama pengelola.",
+      body: p?.officialEmail ? (
+        <>
+          <a href={`mailto:${p.officialEmail}`}>{p.officialEmail}</a> <CopyButton text={p.officialEmail} label="Salin" />
+        </>
+      ) : (
+        "Alamat email resmi masih dalam proses konfirmasi bersama pengelola."
+      ),
       done: Boolean(p?.officialEmail),
     },
     {
       icon: "pin",
       title: "Kunjungi Desa",
-      body: place || "Desa Setiawaras. Alamat lengkap dan titik lokasi menunggu verifikasi.",
+      body: place ? (
+        <>
+          {place} <CopyButton text={place} label="Salin alamat" />
+        </>
+      ) : (
+        "Desa Setiawaras. Alamat lengkap dan titik lokasi menunggu verifikasi."
+      ),
       done: Boolean(place),
     },
   ];
@@ -97,24 +111,10 @@ export default async function ContactPage() {
             <span className="small-tag">SARAN & KOREKSI</span>
             <h2>Sampaikan Masukan Anda</h2>
             <p>
-              Menemukan informasi yang kurang tepat atau ingin mengusulkan konten baru? Sampaikan melalui telepon, WhatsApp,
-              atau email resmi desa. Sebutkan halaman yang dimaksud agar kami dapat segera menindaklanjuti.
+              Menemukan informasi yang kurang tepat atau ingin mengusulkan konten baru? Isi formulir singkat ini, lalu kirim
+              lewat WhatsApp atau email resmi desa.
             </p>
-            <div className="evac-actions">
-              {p?.officialWhatsapp && (
-                <a className="button" href={whatsappHref(p.officialWhatsapp)} target="_blank" rel="noopener noreferrer">
-                  Kirim lewat WhatsApp
-                  <Icon name="arrow" size={17} />
-                </a>
-              )}
-              {p?.officialEmail && (
-                <a className="button outline" href={`mailto:${p.officialEmail}?subject=Saran%20atau%20koreksi%20informasi%20Desa%20Setiawaras`}>
-                  Kirim Email
-                  <Icon name="mail" size={17} />
-                </a>
-              )}
-            </div>
-            {!p?.officialWhatsapp && !p?.officialEmail && <p className="muted">Kanal resmi desa belum diumumkan. Mohon kembali beberapa saat lagi.</p>}
+            <FeedbackComposer whatsapp={p?.officialWhatsapp} email={p?.officialEmail} villageName={p?.villageName ?? "Setiawaras"} />
           </div>
         </div>
       </section>

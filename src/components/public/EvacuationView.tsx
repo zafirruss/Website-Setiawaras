@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Icon from "@/components/Icon";
 import GuideSteps from "@/components/public/GuideSteps";
+import { CopyButton } from "@/components/public/Interactive";
 import { EmptyState, SafetyNote, Paragraphs } from "@/components/public/ui";
 import type { EmergencyContact } from "@/lib/queries";
 import { formatDate, optimizeImage, paragraphs, telHref } from "@/lib/utils";
@@ -80,7 +81,7 @@ export default function EvacuationView({
             {guide.summary}
             {verified ? ` · Diverifikasi ${verified}` : ""}
           </p>
-          <GuideSteps steps={{ before: guide.beforeSteps, during: guide.duringSteps, after: guide.afterSteps }} />
+          <GuideSteps storageKey={preview ? undefined : guide.slug} steps={{ before: guide.beforeSteps, during: guide.duringSteps, after: guide.afterSteps }} />
 
           <h3 className="evac-subtitle">Jalur evakuasi</h3>
           <div className="evac-route">
@@ -106,7 +107,11 @@ export default function EvacuationView({
                   <div>
                     <strong>{p.name}</strong>
                     {p.description && <p>{p.description}</p>}
-                    {p.address && <small>{p.address}</small>}
+                    {p.address && (
+                      <small>
+                        {p.address} <CopyButton text={p.address} label="Salin" />
+                      </small>
+                    )}
                     {p.capacityNote && <small>Kapasitas: {p.capacityNote}</small>}
                     {p.verifiedAt && <small>Terakhir diverifikasi: {formatDate(p.verifiedAt)}</small>}
                   </div>
@@ -142,29 +147,40 @@ export default function EvacuationView({
       </div>
 
       <div className="emergency-panel">
-        <span className="round-icon">
-          <Icon name="phone" size={27} />
-        </span>
-        <div>
-          <h3>Kontak Darurat Resmi</h3>
-          {contacts.length ? (
-            <ul className="contact-list">
-              {contacts.map((c, i) => (
-                <li key={i}>
-                  <strong>{c.name}</strong>
-                  <a href={telHref(c.phone)}>{c.phone}</a>
-                  {c.note && <small>{c.note}</small>}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p>Kontak darurat resmi menunggu konfirmasi perangkat desa dan BPBD.</p>
-          )}
+        <div className="emergency-head">
+          <span className="round-icon">
+            <Icon name="phone" size={24} />
+          </span>
+          <div>
+            <h3>Kontak Darurat Resmi</h3>
+            <p>Gratis dan aktif 24 jam. Ketuk nomor untuk langsung menelepon.</p>
+          </div>
+          <Link href="/kontak" className="text-link">
+            Informasi kontak desa
+            <Icon name="arrow" size={17} />
+          </Link>
         </div>
-        <Link href="/kontak" className="text-link">
-          Informasi kontak
-          <Icon name="arrow" size={17} />
-        </Link>
+        {contacts.length ? (
+          <ul className="emergency-grid">
+            {contacts.map((c, i) => (
+              <li key={i} className={i === 0 ? "is-primary" : undefined}>
+                <div className="emergency-info">
+                  <strong>{c.name}</strong>
+                  {c.note && <small>{c.note}</small>}
+                </div>
+                <div className="emergency-actions">
+                  <a className="emergency-call" href={telHref(c.phone)} aria-label={`Telepon ${c.name}: ${c.phone}`}>
+                    <Icon name="phone" size={15} />
+                    {c.phone}
+                  </a>
+                  <CopyButton text={c.phone} label="Salin" />
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="emergency-empty">Kontak darurat resmi menunggu konfirmasi perangkat desa dan BPBD.</p>
+        )}
       </div>
     </section>
   );

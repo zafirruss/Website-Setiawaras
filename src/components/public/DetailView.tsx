@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Icon from "@/components/Icon";
+import { CopyButton, ShareButton } from "@/components/public/Interactive";
 import { PhotoViewer } from "@/components/public/Lightbox";
 import { Card, LinkButton, Paragraphs, SafetyNote, SectionTitle } from "@/components/public/ui";
 import { pageInfo, type EntryType } from "@/lib/site";
@@ -177,15 +178,24 @@ export default function DetailView({
                 <Row label="Kategori">{data.category?.name ?? NA}</Row>
                 <Row label="Jam buka">{data.operatingHours || NA}</Row>
                 <Row label="Harga / tiket">{data.ticketInfo || NA}</Row>
-                <Row label="Alamat">{data.address || NA}</Row>
-                <Row label="Kontak pengelola">{data.contact || NA}</Row>
+                <Row label="Alamat">
+                  {data.address || NA}
+                  {data.address && <CopyButton text={data.address} label="Salin" />}
+                </Row>
+                <Row label="Kontak pengelola">
+                  {data.contact || NA}
+                  {data.contact && <CopyButton text={data.contact} label="Salin" />}
+                </Row>
               </>
             )}
             {type === "umkm" && (
               <>
                 <Row label="Kategori">{data.category?.name ?? NA}</Row>
                 {consent && data.ownerName && <Row label="Pemilik">{data.ownerName}</Row>}
-                <Row label="Alamat">{data.address || NA}</Row>
+                <Row label="Alamat">
+                  {data.address || NA}
+                  {data.address && <CopyButton text={data.address} label="Salin" />}
+                </Row>
                 <Row label="Kontak">
                   {consent && (data.phone || data.whatsapp) ? (
                     <>
@@ -240,6 +250,7 @@ export default function DetailView({
             )}
           </dl>
           {(type === "wisata" || type === "umkm") && <MapsButton url={data.mapsUrl} />}
+          {!preview && <ShareButton title={title} text={entry.description} />}
           <div className="sidebar-note">
             <Icon name="info" size={18} />
             <p>Ada informasi yang kurang tepat? Hubungi pengelola desa agar segera diperbarui.</p>

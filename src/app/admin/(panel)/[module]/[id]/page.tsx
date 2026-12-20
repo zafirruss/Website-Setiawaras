@@ -6,6 +6,8 @@ import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { loadFormOptions, mediaMap, toInitial } from "@/lib/admin-data";
 import { getModule } from "@/lib/modules";
+import { getFeatured } from "@/lib/featured";
+import Icon from "@/components/Icon";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -25,6 +27,7 @@ export default async function EditContentPage({ params }: { params: Promise<{ mo
   const options = await loadFormOptions(mod);
   const title = String(row[mod.titleField] ?? "");
   const previewable = Boolean(mod.publicPath) && mod.key !== "galeri";
+  const featured = typeof row.slug === "string" ? getFeatured(mod.key, row.slug) : null;
   return (
     <>
       <div className="admin-heading">
@@ -46,6 +49,28 @@ export default async function EditContentPage({ params }: { params: Promise<{ mo
           </Link>
         </div>
       </div>
+      {featured && (
+        <div className="admin-featured-note">
+          <Icon name="info" size={18} />
+          <div>
+            <strong>Konten unggulan dengan halaman khusus</strong>
+            <p>
+              Entri ini tampil di etalase atas halaman {mod.label} dan di halaman{" "}
+              <Link href={`/${mod.key}/${row.slug}`} target="_blank">
+                /{mod.key}/{row.slug}
+              </Link>
+              . Yang ikut berubah di halaman publik: <b>nama</b>, <b>foto sampul</b> (menggantikan ilustrasi), <b>alamat</b>
+              {mod.key === "wisata" && (
+                <>
+                  , <b>ringkasan singkat</b>, <b>jam buka</b>, dan <b>harga tiket</b>
+                </>
+              )}
+              . Bila diarsipkan atau dijadikan draf, entri ini disembunyikan dari publik. Jangan ubah slug-nya agar halaman
+              khusus tetap tersambung.
+            </p>
+          </div>
+        </div>
+      )}
       <AdminForm
         fields={mod.fields}
         initial={toInitial(mod.fields, row)}

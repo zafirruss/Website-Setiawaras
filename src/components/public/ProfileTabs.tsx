@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Icon from "@/components/Icon";
+import { CopyButton, onTabKey } from "@/components/public/Interactive";
 import { optimizeImage } from "@/lib/utils";
 
 export type ProfileView = {
@@ -21,9 +22,24 @@ export type ProfileView = {
 
 const TABS = ["Tentang Desa", "Sejarah", "Visi & Misi"] as const;
 const NA = "Informasi belum tersedia";
+type Tab = (typeof TABS)[number];
+/** Alamat yang mewakili tiap tab, agar tautan bisa dibagikan langsung ke bagian yang sedang dibaca. */
+const TAB_URL: Record<Tab, string> = { "Tentang Desa": "/profil", Sejarah: "/sejarah", "Visi & Misi": "/profil#visi-misi" };
 
 export default function ProfileTabs({ view, initialTab }: { view: ProfileView; initialTab: (typeof TABS)[number] }) {
-  const [tab, setTab] = useState<(typeof TABS)[number]>(initialTab);
+  const [tab, setTab] = useState<Tab>(initialTab);
+  const [missionOpen, setMissionOpen] = useState<number | null>(null);
+
+  // Buka langsung tab Visi & Misi bila alamatnya berakhiran #visi-misi.
+  useEffect(() => {
+    if (window.location.hash === "#visi-misi") setTab("Visi & Misi");
+  }, []);
+
+  const select = (t: Tab) => {
+    setTab(t);
+    // Ganti alamat tanpa memuat ulang halaman (riwayat tidak menumpuk).
+    if (window.location.pathname + window.location.hash !== TAB_URL[t]) window.history.replaceState(null, "", TAB_URL[t]);
+  };
   return (
     <div className="profile-layout">
       <div className="profile-photo">
@@ -35,13 +51,23 @@ export default function ProfileTabs({ view, initialTab }: { view: ProfileView; i
         </span>
       </div>
       <div className="profile-copy">
-        <div className="filter-chips" role="tablist" aria-label="Bagian profil">
+        <div className="filter-chips" role="tablist" aria-label="Bagian profil" onKeyDown={(e) => onTabKey(e, TABS, tab, select)}>
           {TABS.map((t) => (
-            <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? "selected" : ""} onClick={() => setTab(t)}>
+            <button
+              key={t}
+              id={`ptab-${t}`}
+              role="tab"
+              aria-selected={tab === t}
+              aria-controls="profile-panel"
+              tabIndex={tab === t ? 0 : -1}
+              className={tab === t ? "selected" : ""}
+              onClick={() => select(t)}
+            >
               {t}
             </button>
           ))}
         </div>
+        <div key={tab} id="profile-panel" role="tabpanel" aria-labelledby={`ptab-${tab}`} className="tab-panel">
 
         {tab === "Tentang Desa" && (
           <>
@@ -62,11 +88,17 @@ export default function ProfileTabs({ view, initialTab }: { view: ProfileView; i
               </div>
               <div>
                 <dt>Alamat kantor desa</dt>
-                <dd>{view.address ?? NA}</dd>
+                <dd>
+                  {view.address ?? NA}
+                  {view.address && <CopyButton text={view.address} label="Salin alamat" />}
+                </dd>
               </div>
               <div>
                 <dt>Kontak resmi</dt>
-                <dd>{view.contact ?? NA}</dd>
+                <dd>
+                  {view.contact ?? NA}
+                  {view.contact && <CopyButton text={view.contact} label="Salin" />}
+                </dd>
               </div>
             </dl>
           </>
@@ -80,7 +112,14 @@ export default function ProfileTabs({ view, initialTab }: { view: ProfileView; i
               Awal Ceritanya.
             </h2>
             {view.history.length ? (
-              view.history.map((p, i) => <p key={i}>{p}</p>)
+              <ol className="history-timeline">
+                {view.history.map((p, i) => (
+                  <li key={i}>
+                    <span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                    <p>{p}</p>
+                  </li>
+                ))}
+              </ol>
             ) : (
               <p>Narasi sejarah desa sedang dihimpun dari narasumber dan akan ditampilkan setelah diverifikasi tokoh masyarakat.</p>
             )}
@@ -107,17 +146,26 @@ export default function ProfileTabs({ view, initialTab }: { view: ProfileView; i
               <p>Visi dan misi resmi akan ditampilkan sesuai dokumen pemerintah desa.</p>
             )}
             {view.mission.length > 0 && (
-              <div className="check-list">
+              <div className="check-list mission-list">
+                <h3>Misi</h3>
                 {view.mission.map((m, i) => (
-                  <p key={i}>
+                  <button
+                    type="button"
+                    key={i}
+                    className={missionOpen === i ? "is-active" : ""}
+                    aria-pressed={missionOpen === i}
+                    onClick={() => setMissionOpen(missionOpen === i ? null : i)}
+                  >
+                    <b>{i + 1}</b>
+                    <span>{m}</span>
                     <Icon name="check" />
-                    {m}
-                  </p>
+                  </button>
                 ))}
               </div>
             )}
           </>
         )}
+        </div>
       </div>
     </div>
   );

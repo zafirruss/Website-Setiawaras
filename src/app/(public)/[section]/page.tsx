@@ -2,11 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Icon from "@/components/Icon";
+import { ListingView } from "@/components/public/Interactive";
+import ListingSearch from "@/components/public/ListingSearch";
+import FeaturedShowcase from "@/components/public/FeaturedShowcase";
 import { Card, EmptyState, PageHero, Pagination, SafetyNote } from "@/components/public/ui";
-import { listEntries } from "@/lib/queries";
+import { featuredRows, listEntries } from "@/lib/queries";
 import { ENTRY_TYPES, menuItems, pageInfo, type EntryType } from "@/lib/site";
 import { pageText } from "@/lib/site-settings";
 import { getSiteSettings } from "@/lib/site-settings-server";
+import { FEATURED, featuredSlugs, isFeaturedSection, isHiddenByAdmin, withAdmin } from "@/lib/featured";
 
 export const revalidate = 300;
 
@@ -34,11 +38,24 @@ export default async function ListingPage({
   const sp = await searchParams;
   const q = (sp.q ?? "").trim().slice(0, 80);
   const kategori = (sp.kategori ?? "").slice(0, 80);
-  const { items, total, page, pages, chips } = await listEntries(type, {
+  const result = await listEntries(type, {
     category: kategori || undefined,
     q: q || undefined,
     page: Number(sp.page) || 1,
   });
+
+  const { page, pages, chips } = result;
+  const featured = isFeaturedSection(type) ? type : null;
+  const pinned = featured ? featuredSlugs(featured) : [];
+  // Konten unggulan sudah tampil di etalase atas; jangan diulang di daftar.
+  const items = result.items.filter((e) => !pinned.includes(e.id));
+  const total = result.total - (result.items.length - items.length);
+  // Konten unggulan + perubahan dari admin; yang diarsipkan/draf di admin disembunyikan.
+  const adminRows = featured ? await featuredRows(featured, pinned) : {};
+  const showcase = featured
+    ? FEATURED[featured].items.filter((t) => !isHiddenByAdmin(adminRows[t.slug])).map((t) => withAdmin(t, adminRows[t.slug]))
+    : [];
+  const showList = !featured || items.length > 0 || Boolean(q || kategori);
 
   const info = pageText(await getSiteSettings(), type);
   const isPlant = type === "tanaman-obat";
@@ -60,6 +77,18 @@ export default async function ListingPage({
         crumbs={[{ label: info.eyebrow }]}
       />
       <section className="container section listing-section">
+        {featured && showcase.length > 0 && <FeaturedShowcase section={featured} items={showcase} />}
+        {featured && showList && (
+          <div className="section-heading ws-more-heading">
+            <div>
+              <div className="eyebrow">
+                <span />
+                {FEATURED[featured].moreEyebrow}
+              </div>
+              <h2>{FEATURED[featured].moreTitle}</h2>
+            </div>
+          </div>
+        )}
         {isPlant && <SafetyNote kind="plant" />}
         {isPlant && (
           <p className="listing-description">
@@ -67,6 +96,8 @@ export default async function ListingPage({
             diagnosis atau saran pengobatan.
           </p>
         )}
+        {showList && (
+        <>
         <div className="filter-bar">
           {chips.length > 0 ? (
             <div className="filter-chips" aria-label="Filter kategori">
@@ -82,21 +113,14 @@ export default async function ListingPage({
           ) : (
             <div />
           )}
-          <form className="search-field" role="search" action={`/${type}`} method="get">
-            <Icon name="search" size={17} />
-            <input aria-label="Cari dalam daftar" name="q" defaultValue={q} placeholder={`Cari ${isPlant ? "tanaman" : type}...`} />
-            {kategori && <input type="hidden" name="kategori" value={kategori} />}
-          </form>
+          <ListingSearch initial={q} kategori={kategori || undefined} placeholder={`Cari ${isPlant ? "tanaman" : type}...`} />
         </div>
-        <p className="result-count">
-          Menampilkan {total} {isPlant ? "tanaman" : "cerita & potensi"}
-        </p>
         {items.length > 0 ? (
-          <div className="card-grid">
+          <ListingView count={<>Menampilkan {total} {isPlant ? "tanaman" : "cerita & potensi"}</>}>
             {items.map((e) => (
               <Card key={e.id} entry={e} />
             ))}
-          </div>
+          </ListingView>
         ) : q || kategori ? (
           <EmptyState title="Belum menemukan yang dicari?" text="Coba kata kunci lain atau tampilkan semua kategori.">
             <Link className="button" href={`/${type}`}>
@@ -115,6 +139,8 @@ export default async function ListingPage({
           />
         )}
         <Pagination page={page} pages={pages} basePath={`/${type}`} params={{ kategori: kategori || undefined, q: q || undefined }} />
+        </>
+        )}
       </section>
     </>
   );

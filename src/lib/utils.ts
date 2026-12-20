@@ -1,4 +1,5 @@
 export const FALLBACK_IMAGE = "/images/setiawaras-landscape.webp";
+export const FALLBACK_IMAGE_SMALL = "/images/setiawaras-landscape-800.webp";
 
 export function slugify(input: string): string {
   return input
@@ -57,6 +58,8 @@ export function truncate(text: string, max: number): string {
 
 /** Menambahkan transformasi f_auto,q_auto,w_N untuk gambar Cloudinary agar ringan di ponsel. */
 export function optimizeImage(url: string, width = 900): string {
+  // Gambar bawaan punya versi kecil (800px, ±60 KB) untuk kartu, thumbnail, dan layar HP.
+  if (url === FALLBACK_IMAGE && width <= 900) return FALLBACK_IMAGE_SMALL;
   if (!url.includes("res.cloudinary.com") || !url.includes("/upload/")) return url;
   if (/\/upload\/[^/]*(f_auto|w_\d+)/.test(url)) return url;
   return url.replace("/upload/", `/upload/f_auto,q_auto,w_${width}/`);

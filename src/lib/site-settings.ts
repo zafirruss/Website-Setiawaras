@@ -67,9 +67,8 @@ export const SETTING_GROUPS: SettingGroup[] = [
   {
     key: "header",
     title: "Header (Bagian Atas)",
-    desc: "Bar tipis paling atas dan tombol di kanan menu.",
+    desc: "Tombol di kanan menu utama.",
     fields: [
-      t("topbarText", "Teks sambutan di bar paling atas", "Selamat datang di ruang digital Desa Setiawaras", { max: 120 }),
       t("headerButtonText", "Tulisan tombol header", "Jelajahi Desa", { max: 30, half: true }),
       link("headerButtonLink", "Tujuan tombol header", "/wisata"),
     ],

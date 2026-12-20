@@ -6,7 +6,7 @@ import { pageText } from "@/lib/site-settings";
 import { getSiteSettings } from "@/lib/site-settings-server";
 
 export default async function ProfilePage({ initialTab }: { initialTab: "Tentang Desa" | "Sejarah" }) {
-  const [p, settings] = await Promise.all([getProfile(), getSiteSettings()]);
+  const [p, settings] = await Promise.all([getProfile({ strict: true }), getSiteSettings()]);
   const region = [p?.subdistrict && `Kec. ${p.subdistrict}`, p?.regency, p?.province, p?.postalCode].filter(Boolean).join(", ") || null;
   const contacts = [p?.officialContact, p?.officialEmail].filter(Boolean).join(" · ") || null;
   const view: ProfileView = {

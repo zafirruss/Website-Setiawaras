@@ -10,14 +10,10 @@ import type { Entry } from "@/lib/queries";
 import { optimizeImage } from "@/lib/utils";
 
 export default function SiteHeader({
-  location,
   brand,
-  topbarText,
   button,
 }: {
-  location: string;
   brand: BrandInfo;
-  topbarText: string;
   button: { text: string; href: string };
 }) {
   const pathname = usePathname();
@@ -30,6 +26,7 @@ export default function SiteHeader({
   const [results, setResults] = useState<Entry[]>([]);
   const [loading, setLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const navRef = useRef<HTMLElement>(null);
 
   // Tutup menu saat berpindah halaman.
   useEffect(() => {
@@ -41,6 +38,25 @@ export default function SiteHeader({
   useEffect(() => {
     if (searchOpen) inputRef.current?.focus();
   }, [searchOpen]);
+
+  // Submenu tertutup otomatis bila pengguna menekan/mengetuk di mana pun di luar menu yang terbuka,
+  // atau bila fokus keyboard berpindah keluar darinya.
+  useEffect(() => {
+    if (!dropdown) return;
+    const openEl = () => navRef.current?.querySelector<HTMLElement>(`[data-dropdown="${dropdown}"]`) ?? null;
+    const onPointer = (e: PointerEvent) => {
+      if (!openEl()?.contains(e.target as Node)) setDropdown("");
+    };
+    const onFocus = (e: FocusEvent) => {
+      if (e.target instanceof Node && !openEl()?.contains(e.target)) setDropdown("");
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("focusin", onFocus);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("focusin", onFocus);
+    };
+  }, [dropdown]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -94,47 +110,31 @@ export default function SiteHeader({
       <a className="skip-link" href="#main-content">
         Langsung ke konten
       </a>
-      <div className="topbar">
-        <div className="container topbar-inner">
-          <span>
-            <Icon name="leaf" size={13} />
-            {topbarText}
-          </span>
-          <div>
-            <span className="top-location">
-              <Icon name="pin" size={13} /> {location}
-            </span>
-            <i />
-            <Link href="/kontak">
-              Hubungi Kami
-              <Icon name="diagonal" size={12} />
-            </Link>
-          </div>
-        </div>
-      </div>
       <header>
         <div className="container header-inner">
           <Brand brand={brand} />
-          <nav className={mobileOpen ? "nav-open" : ""} aria-label="Navigasi utama">
+          <nav ref={navRef} className={mobileOpen ? "nav-open" : ""} aria-label="Navigasi utama">
             <Link className={isHome ? "active" : ""} href="/">
               Beranda
             </Link>
-            {groups.map((group) => (
-              <div className="nav-dropdown" key={group.key}>
-                <button
-                  className={group.items.some((item) => item.path === page) ? "active" : ""}
-                  onClick={() => setDropdown(dropdown === group.key ? "" : group.key)}
-                  aria-expanded={dropdown === group.key}
-                >
-                  {group.name}
-                  <Icon name="chevron" size={13} />
-                </button>
-                {dropdown === group.key && (
-                  <>
-                    <button className="dropdown-dismiss" aria-label="Tutup menu" onClick={() => setDropdown("")} />
-                    <div className="dropdown-panel">
+            {groups.map((group) => {
+              const open = dropdown === group.key;
+              return (
+                <div className={`nav-dropdown ${open ? "is-open" : ""}`} key={group.key} data-dropdown={group.key}>
+                  <button
+                    className={group.items.some((item) => item.path === page) ? "active" : ""}
+                    onClick={() => setDropdown(open ? "" : group.key)}
+                    aria-expanded={open}
+                    aria-controls={`submenu-${group.key}`}
+                  >
+                    {group.name}
+                    <Icon name="chevron" size={13} />
+                  </button>
+                  {/* Selalu dirender agar bisa dianimasikan masuk & keluar; saat tertutup tidak bisa difokus (inert). */}
+                  <div id={`submenu-${group.key}`} className={`dropdown-panel ${open ? "is-open" : ""}`} inert={!open}>
+                    <div className="dropdown-inner">
                       {group.items.map((item) => (
-                        <Link key={item.path} href={`/${item.path}`}>
+                        <Link key={item.path} href={`/${item.path}`} onClick={() => setDropdown("")}>
                           <span>
                             <Icon name={item.icon} />
                           </span>
@@ -146,10 +146,10 @@ export default function SiteHeader({
                         </Link>
                       ))}
                     </div>
-                  </>
-                )}
-              </div>
-            ))}
+                  </div>
+                </div>
+              );
+            })}
             <Link className={page === "galeri" ? "active" : ""} href="/galeri">
               Galeri
             </Link>

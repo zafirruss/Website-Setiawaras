@@ -3,7 +3,7 @@ import Icon from "@/components/Icon";
 import { Card, Lines, LinkButton, SectionTitle, toHref } from "@/components/public/ui";
 import { getGallery, getProfile, latestEntries } from "@/lib/queries";
 import { menuItems } from "@/lib/site";
-import { optimizeImage } from "@/lib/utils";
+import { FALLBACK_IMAGE, FALLBACK_IMAGE_SMALL, optimizeImage } from "@/lib/utils";
 import { getSiteSettings } from "@/lib/site-settings-server";
 import { getVillageStatsSafe } from "@/lib/village-stats";
 
@@ -14,7 +14,7 @@ const restLines = (t: string) => t.split("\n").slice(1).join(" ");
 
 export default async function HomePage() {
   const [profile, s, wisata, umkm, berita, strip, stats] = await Promise.all([
-    getProfile(),
+    getProfile({ strict: true }),
     getSiteSettings(),
     latestEntries("wisata", 3),
     latestEntries("umkm", 3),
@@ -40,7 +40,13 @@ export default async function HomePage() {
     <>
       <section className="home-hero">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="hero-bg" src={optimizeImage(s.heroImage, 1800)} fetchPriority="high" decoding="async" alt="Hamparan sawah hijau, permukiman desa, dan pegunungan di sekitar Desa Setiawaras" />
+        <img
+          className="hero-bg"
+          src={optimizeImage(s.heroImage, 1800)}
+          // HP mengunduh versi 800px (±60 KB) alih-alih versi penuh (±330 KB).
+          srcSet={s.heroImage === FALLBACK_IMAGE ? `${FALLBACK_IMAGE_SMALL} 800w, ${FALLBACK_IMAGE} 1376w` : undefined}
+          sizes={s.heroImage === FALLBACK_IMAGE ? "100vw" : undefined}
+          fetchPriority="high" decoding="async" alt="Hamparan sawah hijau, permukiman desa, dan pegunungan di sekitar Desa Setiawaras" />
         <div className="hero-shade" />
         <div className="container hero-content">
           <span className="hero-pill">

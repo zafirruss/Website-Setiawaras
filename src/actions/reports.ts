@@ -4,7 +4,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { Prisma, type ReportStatus } from "@prisma/client";
 import { z } from "zod";
-import { prisma } from "@/lib/db";
+import { prisma, retryTransaction } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { activeIndicators, valuesByKey } from "@/lib/reports";
@@ -109,19 +109,21 @@ export async function saveReport(_prev: ActionState, fd: FormData): Promise<Acti
     const now = new Date();
     const submitting = intent === "submit";
     // Pembaruan bersyarat status: bila status berubah di tempat lain sejak dibaca, tidak ada yang tertimpa.
-    const updated = await prisma.$transaction(async (tx) => {
-      const res = await tx.weeklyReport.updateMany({
-        where: { id: report.id, dusunId: user.dusunId!, status: { in: ["DRAFT", "NEEDS_REVISION"] } },
-        data: {
-          notes: notes.data,
-          ...(submitting ? { status: "SUBMITTED" as ReportStatus, submittedAt: now, submittedById: user.id, reviewedAt: null, reviewedById: null } : {}),
-        },
-      });
-      if (res.count === 0) return false;
-      await tx.weeklyReportValue.deleteMany({ where: { reportId: report.id, indicatorId: { in: indicators.map((i) => i.id) } } });
-      if (rows.length) await tx.weeklyReportValue.createMany({ data: rows });
-      return true;
-    });
+    const updated = await retryTransaction(() =>
+      prisma.$transaction(async (tx) => {
+        const res = await tx.weeklyReport.updateMany({
+          where: { id: report.id, dusunId: user.dusunId!, status: { in: ["DRAFT", "NEEDS_REVISION"] } },
+          data: {
+            notes: notes.data,
+            ...(submitting ? { status: "SUBMITTED" as ReportStatus, submittedAt: now, submittedById: user.id, reviewedAt: null, reviewedById: null } : {}),
+          },
+        });
+        if (res.count === 0) return false;
+        await tx.weeklyReportValue.deleteMany({ where: { reportId: report.id, indicatorId: { in: indicators.map((i) => i.id) } } });
+        if (rows.length) await tx.weeklyReportValue.createMany({ data: rows });
+        return true;
+      }),
+    );
     if (!updated) return { error: "Status laporan sudah berubah. Muat ulang halaman." };
 
     const late = submitting && isLate(report.year, report.week, now);

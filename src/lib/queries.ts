@@ -1,5 +1,5 @@
 // Akses data untuk halaman publik. Hanya konten berstatus PUBLISHED yang pernah dikembalikan.
-import { prisma, safe } from "@/lib/db";
+import { prisma, safe, critical } from "@/lib/db";
 import { FALLBACK_IMAGE, truncate, formatDate } from "@/lib/utils";
 import type { EntryType } from "@/lib/site";
 
@@ -158,7 +158,7 @@ export async function listEntries(
   const spec = SPECS[type];
   const page = Math.max(1, opts.page ?? 1);
   const where = whereFor(type, opts);
-  return safe(
+  return critical(
     async () => {
       const [rows, total, chips] = await Promise.all([
         spec.delegate().findMany({
@@ -179,7 +179,7 @@ export async function listEntries(
 
 export async function latestEntries(type: EntryType, take: number): Promise<Entry[]> {
   const spec = SPECS[type];
-  return safe(
+  return critical(
     async () =>
       (
         await spec.delegate().findMany({ where: PUBLISHED, orderBy: spec.orderBy, include: spec.include, take })
@@ -214,7 +214,7 @@ const DETAIL_INCLUDE: Record<EntryType, any> = {
 };
 
 export async function getDetail(type: EntryType, slug: string): Promise<any | null> {
-  return safe(
+  return critical(
     () => SPECS[type].delegate().findFirst({ where: { slug, ...PUBLISHED }, include: DETAIL_INCLUDE[type] }),
     null,
   );
@@ -229,14 +229,51 @@ export function toEntry(type: EntryType, row: any): Entry {
   return SPECS[type].map(row);
 }
 
-export async function getProfile() {
-  return safe(() => prisma.villageProfile.findFirst({ where: PUBLISHED }), null);
+export type FeaturedRow = {
+  slug: string;
+  status: string;
+  name: string;
+  coverImage: string | null;
+  address: string | null;
+  shortDescription?: string | null;
+  operatingHours?: string | null;
+  ticketInfo?: string | null;
+};
+
+/**
+ * Baris admin (semua status) untuk konten unggulan Wisata/UMKM, agar perubahan di admin ikut tampil
+ * dan entri yang diarsipkan tersembunyi. Bila database tidak terjangkau, hasilnya kosong (konten bawaan tetap tampil).
+ */
+export async function featuredRows(type: "wisata" | "umkm", slugs: string[]): Promise<Record<string, FeaturedRow>> {
+  const rows = await safe<FeaturedRow[]>(
+    () =>
+      type === "wisata"
+        ? prisma.tourismPlace.findMany({
+            where: { slug: { in: slugs } },
+            select: { slug: true, status: true, name: true, coverImage: true, address: true, shortDescription: true, operatingHours: true, ticketInfo: true },
+          })
+        : prisma.umkm.findMany({
+            where: { slug: { in: slugs } },
+            select: { slug: true, status: true, name: true, coverImage: true, address: true },
+          }),
+    [],
+  );
+  return Object.fromEntries(rows.map((r) => [r.slug, r]));
+}
+
+/**
+ * Profil desa. `strict` untuk halaman yang isinya memang profil (Profil, Sejarah, Kontak, Beranda): galat
+ * database diteruskan alih-alih menampilkan "informasi belum tersedia". Header/footer memakai mode biasa.
+ */
+export async function getProfile(opts: { strict?: boolean } = {}) {
+  const run = () => prisma.villageProfile.findFirst({ where: PUBLISHED });
+  return opts.strict ? critical(run, null) : safe(run, null);
 }
 
 export type GalleryPhoto = { id: string; title: string; category: string; image: string; alt: string; description: string | null };
 
 export async function getGallery(opts: { take?: number; featuredFirst?: boolean } = {}): Promise<GalleryPhoto[]> {
-  return safe(async () => {
+  return critical(async () => {
     const rows = await prisma.galleryItem.findMany({
       where: { ...PUBLISHED, consentConfirmed: true },
       include: { media: true },
@@ -259,7 +296,7 @@ export async function getGallery(opts: { take?: number; featuredFirst?: boolean 
 export type EmergencyContact = { name: string; phone: string; note?: string | null };
 
 export async function getGuides() {
-  return safe(
+  return critical(
     () =>
       prisma.disasterGuide.findMany({
         where: PUBLISHED,

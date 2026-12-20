@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { withRetry } from "@/lib/db";
 import { getVillageStats } from "@/lib/village-stats";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +12,7 @@ export const dynamic = "force-dynamic";
  */
 export async function GET() {
   try {
-    const stats = await withRetry(() => getVillageStats());
+    const stats = await getVillageStats();
     return NextResponse.json(stats, {
       headers: { "Cache-Control": "public, s-maxage=15, stale-while-revalidate=30" },
     });
