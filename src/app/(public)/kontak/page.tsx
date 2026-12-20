@@ -1,39 +1,61 @@
 import type { Metadata } from "next";
 import Icon from "@/components/Icon";
 import FeedbackComposer from "@/components/public/FeedbackComposer";
+import FeedbackWall from "@/components/public/FeedbackWall";
 import { CopyButton } from "@/components/public/Interactive";
 import { PageHero } from "@/components/public/ui";
-import { getProfile } from "@/lib/queries";
+import { getProfile, getPublicFeedback } from "@/lib/queries";
 import { pageInfo } from "@/lib/site";
 import { pageText } from "@/lib/site-settings";
 import { getSiteSettings } from "@/lib/site-settings-server";
+import { mapsLink } from "@/lib/featured";
 import { telHref, whatsappHref } from "@/lib/utils";
 
+/** Alamat kantor desa menurut Jadesta Kemenparekraf dan peta desa resmi. */
+const OFFICE_ADDRESS =
+  "Jl. Raya Karangnunggal No. 64, Setiawaras, Kec. Cibalong, Kab. Tasikmalaya 46185";
+const OFFICE_QUERY = "Kantor Desa Setiawaras, Cibalong, Tasikmalaya";
+
 export const revalidate = 300;
-export const metadata: Metadata = { title: "Kontak Desa", description: pageInfo.kontak.desc };
+export const metadata: Metadata = {
+  title: "Kontak Desa",
+  description: pageInfo.kontak.desc,
+};
 
 export default async function ContactPage() {
   const p = await getProfile({ strict: true });
-  const info = pageText(await getSiteSettings(), "kontak");
-  const place = [p?.address, p?.subdistrict && `Kec. ${p.subdistrict}`, p?.regency, p?.province].filter(Boolean).join(", ");
+  const [info, feedback] = await Promise.all([getSiteSettings().then((s) => pageText(s, "kontak")), getPublicFeedback()]);
+  const place = [
+    p?.address,
+    p?.subdistrict && `Kec. ${p.subdistrict}`,
+    p?.regency,
+    p?.province,
+  ]
+    .filter(Boolean)
+    .join(", ");
   const cards = [
     {
       icon: "phone",
       title: "Hubungi Desa",
       body: p?.officialContact ? (
         <>
-          <a href={telHref(p.officialContact)}>{p.officialContact}</a> <CopyButton text={p.officialContact} label="Salin" />
+          <a href={telHref(p.officialContact)}>{p.officialContact}</a>{" "}
+          <CopyButton text={p.officialContact} label="Salin" />
           {p.officialWhatsapp && (
             <>
               <br />
-              <a href={whatsappHref(p.officialWhatsapp)} target="_blank" rel="noopener noreferrer">
+              <a
+                href={whatsappHref(p.officialWhatsapp)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 WhatsApp: {p.officialWhatsapp}
               </a>
             </>
           )}
         </>
       ) : (
-        "Nomor kontak resmi akan ditampilkan setelah mendapat persetujuan desa."
+        "Berikut nomor resmi narahubung resmi desa setiawaras."
       ),
       done: Boolean(p?.officialContact),
     },
@@ -42,7 +64,8 @@ export default async function ContactPage() {
       title: "Kirim Email",
       body: p?.officialEmail ? (
         <>
-          <a href={`mailto:${p.officialEmail}`}>{p.officialEmail}</a> <CopyButton text={p.officialEmail} label="Salin" />
+          <a href={`mailto:${p.officialEmail}`}>{p.officialEmail}</a>{" "}
+          <CopyButton text={p.officialEmail} label="Salin" />
         </>
       ) : (
         "Alamat email resmi masih dalam proses konfirmasi bersama pengelola."
@@ -64,7 +87,13 @@ export default async function ContactPage() {
   ];
   return (
     <>
-      <PageHero eyebrow={info.eyebrow} title={info.title} desc={info.desc} icon="phone" crumbs={[{ label: info.eyebrow }]} />
+      <PageHero
+        eyebrow={info.eyebrow}
+        title={info.title}
+        desc={info.desc}
+        icon="phone"
+        crumbs={[{ label: info.eyebrow }]}
+      />
       <section className="container section contact-section">
         <div className="contact-cards">
           {cards.map((c, i) => (
@@ -86,38 +115,57 @@ export default async function ContactPage() {
             </div>
             <h2>Mari Mulai Percakapan.</h2>
             <p>
-              Pertanyaan tentang desa, kerja sama, atau usulan koreksi informasi? Hubungi kanal resmi desa di samping. Kami
-              meninjau setiap masukan sebelum memperbarui konten.
+              Pertanyaan tentang desa, kerja sama, atau usulan koreksi
+              informasi? Hubungi kanal resmi desa di samping. Kami meninjau
+              setiap masukan sebelum memperbarui konten.
             </p>
             <h3>Waktu Pelayanan</h3>
             <p>
-              <Icon name="clock" size={16} /> {p?.officeHours || "Jadwal resmi menunggu konfirmasi desa."}
+              <Icon name="clock" size={16} />{" "}
+              {p?.officeHours || "Jadwal resmi menunggu konfirmasi desa."}
             </p>
             <h3>Lokasi Kantor Desa</h3>
-            <div className="contact-map">
-              <Icon name="pin" size={35} />
-              <strong>Desa {p?.villageName ?? "Setiawaras"}</strong>
-              {p?.mapsUrl ? (
-                <a className="button" href={p.mapsUrl} target="_blank" rel="noopener noreferrer">
+            <div className="contact-map has-embed">
+              <iframe
+                title={`Peta lokasi Kantor Desa ${p?.villageName ?? "Setiawaras"} di Google Maps`}
+                src={`https://www.google.com/maps?q=${encodeURIComponent(OFFICE_QUERY)}&hl=id&z=16&output=embed`}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+              />
+              <div className="contact-map-bar">
+                <span>
+                  <Icon name="pin" size={16} /> {OFFICE_ADDRESS}
+                </span>
+                <a
+                  className="button"
+                  href={p?.mapsUrl || mapsLink(OFFICE_QUERY)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   Buka di Google Maps
                   <Icon name="diagonal" size={17} />
                 </a>
-              ) : (
-                <span>Peta lokasi akan tampil setelah alamat diverifikasi.</span>
-              )}
+              </div>
             </div>
           </div>
           <div className="contact-form">
-            <span className="small-tag">SARAN & KOREKSI</span>
+            <span className="small-tag">SARAN & MASUKAN</span>
             <h2>Sampaikan Masukan Anda</h2>
             <p>
-              Menemukan informasi yang kurang tepat atau ingin mengusulkan konten baru? Isi formulir singkat ini, lalu kirim
-              lewat WhatsApp atau email resmi desa.
+              Punya pertanyaan, ide, atau menemukan informasi yang kurang tepat?
+              Tulis di sini. Masukan langsung tampil di bagian{" "}
+              <a href="#masukan-warga">Suara Warga</a> dan akan ditanggapi
+              pemerintah desa.
             </p>
-            <FeedbackComposer whatsapp={p?.officialWhatsapp} email={p?.officialEmail} villageName={p?.villageName ?? "Setiawaras"} />
+            <FeedbackComposer
+              whatsapp={p?.officialWhatsapp}
+              villageName={p?.villageName ?? "Setiawaras"}
+            />
           </div>
         </div>
       </section>
+      <FeedbackWall initial={feedback.items} total={feedback.total} villageName={p?.villageName ?? "Setiawaras"} />
     </>
   );
 }

@@ -549,3 +549,25 @@ model SiteSetting {
   data      Json     @default("{}")
   updatedAt DateTime @updatedAt
 }
+
+/**
+ * ───────────── Saran & masukan pengunjung (halaman Kontak) ─────────────
+ * Tampil langsung di website; pengelola dapat menyembunyikan (ARCHIVED) atau membalas dari admin.
+ * ipHash = hash satu arah (bukan IP asli), hanya untuk membatasi spam.
+ */
+model Feedback {
+  id        String    @id @default(cuid())
+  name      String?
+  topic     String
+  page      String
+  message   String
+  status    Status    @default(PUBLISHED)
+  reply     String?
+  repliedBy String?
+  repliedAt DateTime?
+  ipHash    String?
+  createdAt DateTime  @default(now())
+
+  @@index([status, createdAt])
+  @@index([ipHash, createdAt])
+}

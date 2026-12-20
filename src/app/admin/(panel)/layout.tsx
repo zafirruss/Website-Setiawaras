@@ -6,6 +6,7 @@ import AdminNav, { type NavItem } from "@/components/admin/AdminNav";
 import ToastQuery from "@/components/admin/ToastQuery";
 import { logoutAction } from "@/actions/auth";
 import { requireUser } from "@/lib/auth";
+import { prisma } from "@/lib/db";
 import { MODULES } from "@/lib/modules";
 import { can, ROLE_LABEL } from "@/lib/permissions";
 import { pendingCountFor } from "@/lib/reports";
@@ -17,7 +18,11 @@ export const dynamic = "force-dynamic";
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   const r = user.role;
-  const [pending, site] = await Promise.all([pendingCountFor(user), getSiteSettings()]);
+  const [pending, site, feedbackWaiting] = await Promise.all([
+    pendingCountFor(user),
+    getSiteSettings(),
+    can(r, "content.edit") ? prisma.feedback.count({ where: { reply: null, status: "PUBLISHED" } }).catch(() => 0) : 0,
+  ]);
   const seesReports = can(r, "report.submit") || can(r, "report.viewAll") || can(r, "report.viewApproved");
   const content = can(r, "content.edit");
   const items: NavItem[] = [
@@ -38,6 +43,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           ...(can(r, "content.publish") ? [{ href: "/admin/tampilan", label: "Tampilan Website", icon: "image" }] : []),
           ...MODULES.map((m) => ({ href: `/admin/${m.key}`, label: m.label, icon: m.icon })),
           { href: "/admin/kategori", label: "Kategori", icon: "tag" },
+          { href: "/admin/masukan", label: "Saran & Masukan", icon: "mail", badge: feedbackWaiting },
         ]
       : []),
     ...(can(r, "users.manage") ? [{ href: "/admin/users", label: "Akun Pengguna", icon: "users", section: "SISTEM" }] : []),

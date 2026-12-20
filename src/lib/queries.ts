@@ -355,3 +355,26 @@ export async function allPublishedSlugs() {
     return { wisata, umkm, budaya, "tanaman-obat": plants, berita: news, evakuasi: guides };
   }, { wisata: [], umkm: [], budaya: [], "tanaman-obat": [], berita: [], evakuasi: [] });
 }
+
+/** Saran & masukan pengunjung yang tampil di halaman Kontak (terbaru dahulu). */
+export async function getPublicFeedback(take = 30): Promise<{ items: import("@/lib/feedback").PublicFeedback[]; total: number }> {
+  return safe(
+    async () => {
+      const where = { status: "PUBLISHED" as const };
+      const [rows, total] = await Promise.all([
+        prisma.feedback.findMany({
+          where,
+          orderBy: { createdAt: "desc" },
+          take,
+          select: { id: true, name: true, topic: true, page: true, message: true, reply: true, repliedAt: true, createdAt: true },
+        }),
+        prisma.feedback.count({ where }),
+      ]);
+      return {
+        items: rows.map((r) => ({ ...r, repliedAt: r.repliedAt?.toISOString() ?? null, createdAt: r.createdAt.toISOString() })),
+        total,
+      };
+    },
+    { items: [], total: 0 },
+  );
+}

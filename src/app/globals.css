@@ -5965,24 +5965,6 @@ html {
 .feedback-composer textarea[aria-invalid="true"] {
   border-color: #c7684f;
 }
-.feedback-preview summary {
-  cursor: pointer;
-  font-size: 12.5px;
-  color: #4f7f2f;
-  font-weight: 600;
-}
-.feedback-preview pre {
-  margin-top: 10px;
-  padding: 14px;
-  border-radius: 10px;
-  background: #f7f9f1;
-  border: 1px solid #e3e8da;
-  font-family: inherit;
-  font-size: 12.5px;
-  white-space: pre-wrap;
-  word-break: break-word;
-  color: #3e5236;
-}
 .feedback-composer .evac-actions {
   margin-top: 4px;
 }
@@ -7186,4 +7168,558 @@ html {
 }
 .admin-featured-note a {
   text-decoration: underline;
+}
+
+/* Peta Google Maps kantor desa di halaman Kontak */
+.contact-map.has-embed {
+  display: block;
+  padding: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: #edf0e3;
+}
+.contact-map.has-embed iframe {
+  display: block;
+  width: 100%;
+  height: 300px;
+  border: 0;
+}
+.contact-map-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  background: #fff;
+  border-top: 1px solid #e0e5d5;
+  text-align: left;
+}
+.contact-map-bar span {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  background: none;
+  flex: 1 1 220px;
+}
+.contact-map-bar .button {
+  flex: 0 0 auto;
+}
+
+/* ───────────── Kontak: formulir saran & masukan (v2) ───────────── */
+.feedback-composer {
+  gap: 20px;
+}
+.feedback-composer legend {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #2e3c2a;
+  margin-bottom: 11px;
+}
+.feedback-composer legend b {
+  display: inline-grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: #2e522d;
+  color: #fff;
+  font-size: 12px;
+}
+.feedback-composer label em {
+  font-style: normal;
+  font-weight: 400;
+  color: #7a8070;
+}
+.feedback-topics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.feedback-topics label {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px 14px;
+  border: 1px solid #e0e5d5;
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+.feedback-topics label:hover {
+  border-color: #b9c9a2;
+  transform: translateY(-1px);
+}
+.feedback-topics input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.feedback-topics label > svg {
+  flex: none;
+  margin-top: 1px;
+  padding: 7px;
+  width: 33px;
+  height: 33px;
+  border-radius: 9px;
+  background: #eef3e3;
+  color: #4f7f2f;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.feedback-topics label span {
+  display: grid;
+  gap: 2px;
+}
+.feedback-topics strong {
+  font-size: 13.5px;
+  color: #26331f;
+}
+.feedback-topics small {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: #6f7566;
+}
+.feedback-topics label.is-active {
+  border-color: #2e522d;
+  background: #f5f9ec;
+  box-shadow: 0 0 0 3px #2e522d1f;
+}
+.feedback-topics label.is-active > svg {
+  background: #2e522d;
+  color: #fff;
+}
+.feedback-topics label:has(input:focus-visible) {
+  outline: 2px solid #2e522d;
+  outline-offset: 2px;
+}
+.feedback-meter {
+  height: 4px;
+  margin-top: 8px;
+  border-radius: 4px;
+  background: #edf0e5;
+  overflow: hidden;
+}
+.feedback-meter i {
+  display: block;
+  height: 100%;
+  background: #7fa64a;
+  border-radius: inherit;
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+.feedback-meter i.is-near {
+  background: #c98a2e;
+}
+.feedback-composer .feedback-hint {
+  margin-top: 8px;
+}
+.feedback-privacy {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: #f6f8ef;
+  border: 1px dashed #d5dcc6;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #56604c;
+}
+.feedback-privacy svg {
+  flex: none;
+  color: #4f7f2f;
+  margin-top: 1px;
+}
+.feedback-composer .form-alert {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: #fbeeea;
+  color: #8f3020;
+  font-size: 13px;
+}
+.feedback-submit {
+  justify-content: center;
+  width: 100%;
+}
+.feedback-submit:disabled {
+  opacity: 0.75;
+  cursor: progress;
+}
+.feedback-submit .spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #ffffff59;
+  border-top-color: #fff;
+  animation: fb-spin 0.8s linear infinite;
+}
+@keyframes fb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.hp-field {
+  position: absolute !important;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.feedback-done {
+  margin-top: 20px;
+  padding: 30px 24px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, #f4f9e9, #fff 70%);
+  border: 1px solid #dbe6c6;
+  text-align: center;
+  outline: none;
+  animation: fb-pop 0.45s cubic-bezier(0.2, 0.8, 0.3, 1.2);
+}
+.feedback-done-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #2e522d;
+  color: #fff;
+  box-shadow: 0 0 0 8px #2e522d1a;
+}
+.feedback-done h3 {
+  margin: 16px 0 6px;
+  font-size: 19px;
+}
+.feedback-done p {
+  margin: 0 auto;
+  max-width: 380px;
+  font-size: 13.5px;
+  color: #56604c;
+}
+.feedback-done-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+.feedback-forward {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #4f7f2f;
+}
+@keyframes fb-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+}
+
+/* Suara Warga: daftar masukan publik */
+.feedback-wall {
+  background: #f7f9f2;
+  border-top: 1px solid #e9ecdf;
+}
+.fw-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+.fw-head h2 {
+  margin: 8px 0 8px;
+}
+.fw-head p {
+  max-width: 560px;
+  margin: 0;
+  color: #5d6553;
+}
+.fw-stats {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+}
+.fw-stats div {
+  min-width: 118px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #e3e8da;
+}
+.fw-stats dt {
+  font-size: 12px;
+  color: #6f7566;
+}
+.fw-stats dd {
+  margin: 2px 0 0;
+  font-size: 26px;
+  font-weight: 700;
+  color: #2e522d;
+  font-variant-numeric: tabular-nums;
+}
+.fw-filters {
+  margin-bottom: 18px;
+}
+.fw-filters .chip-count {
+  margin-left: 4px;
+}
+.fw-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.fw-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #e3e8da;
+  box-shadow: 0 6px 18px -14px #1e301c55;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  scroll-margin: 120px;
+}
+.fw-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -18px #1e301c66;
+}
+.fw-card.is-new {
+  border-color: #b7d773;
+  animation: fb-pop 0.5s ease;
+}
+.fw-card.is-flash {
+  box-shadow: 0 0 0 3px #b7d77399, 0 14px 28px -18px #1e301c66;
+}
+.fw-card-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.fw-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #e4efd0;
+  color: #2e522d;
+  font-weight: 700;
+  font-size: 14px;
+}
+.fw-who {
+  display: grid;
+  min-width: 0;
+}
+.fw-who strong {
+  font-size: 14.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fw-who time {
+  font-size: 12px;
+  color: #7a8070;
+}
+.fw-badge-new {
+  margin-left: auto;
+  padding: 3px 9px;
+  border-radius: 20px;
+  background: #b7d773;
+  color: #26331f;
+  font-size: 11px;
+  font-weight: 700;
+}
+.fw-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.fw-topic,
+.fw-page {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.fw-topic {
+  background: #eef3e3;
+  color: #3f6a25;
+}
+.fw-page {
+  background: #f2f3ee;
+  color: #5d6553;
+}
+.fw-message {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #2f3a2a;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.fw-reply {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f3f8ea;
+  border-left: 3px solid #2e522d;
+}
+.fw-reply > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  font-weight: 700;
+  color: #2e522d;
+}
+.fw-reply time {
+  font-weight: 400;
+  color: #6f7566;
+}
+.fw-reply p {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.fw-waiting {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #8a8f80;
+}
+.fw-empty {
+  text-align: center;
+  padding: 44px 20px;
+  border-radius: 14px;
+  border: 1px dashed #d5dcc6;
+  background: #fff;
+}
+.fw-empty h3 {
+  margin: 14px 0 6px;
+}
+.fw-empty p {
+  margin: 0 auto 18px;
+  max-width: 400px;
+  color: #5d6553;
+}
+.fw-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 22px;
+}
+.fw-note {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 12px;
+  color: #7a8070;
+}
+@media (max-width: 560px) {
+  .feedback-topics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fw-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fw-stats div {
+    min-width: 0;
+    flex: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feedback-done,
+  .fw-card.is-new {
+    animation: none;
+  }
+}
+
+/* Admin: kotak masukan */
+.fb-admin-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.fb-admin-item {
+  padding: 18px 20px;
+  border: 1px solid #e3e8da;
+  border-radius: 12px;
+  background: #fff;
+}
+.fb-admin-item.is-hidden {
+  background: #f6f6f3;
+  opacity: 0.85;
+}
+.fb-admin-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  font-size: 12.5px;
+  color: #6f7566;
+}
+.fb-admin-top strong {
+  font-size: 14.5px;
+  color: #26331f;
+}
+.fb-admin-item > p {
+  margin: 10px 0 12px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.fb-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-start;
+}
+.fb-admin-actions form {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.fb-admin-reply {
+  flex: 1 1 360px;
+}
+.fb-admin-reply textarea {
+  flex: 1;
+  min-height: 64px;
+}
+.fb-admin-actions .table-actions button {
+  border: 1px solid #e0e5d5;
+  border-radius: 8px;
+  padding: 7px;
+  background: #fff;
 }
