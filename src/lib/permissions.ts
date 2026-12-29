@@ -35,6 +35,7 @@ export function normalizeRole(role: string): AppRole | null {
 export type Capability =
   | "users.manage" // membuat akun, mengatur peran, reset password, nonaktifkan
   | "master.manage" // dusun & indikator
+  | "data.input" // isi langsung angka tingkat desa (menu "Isi Data Desa")
   | "struktur.manage"
   | "content.edit" // konten website sebagai draft
   | "content.publish" // terbitkan / arsipkan, kelola kategori
@@ -55,6 +56,7 @@ const MATRIX: Record<AppRole, readonly Capability[]> = {
   SUPERADMIN: [
     "users.manage",
     "master.manage",
+    "data.input",
     "struktur.manage",
     "content.edit",
     "content.publish",
@@ -71,6 +73,7 @@ const MATRIX: Record<AppRole, readonly Capability[]> = {
     "audit.view",
   ],
   KEPALA_DESA: [
+    "data.input",
     "struktur.manage",
     "content.edit",
     "content.publish",
@@ -88,6 +91,7 @@ const MATRIX: Record<AppRole, readonly Capability[]> = {
   ],
   OPERATOR_DESA: [
     "master.manage",
+    "data.input",
     "struktur.manage",
     "content.edit",
     "content.publish",

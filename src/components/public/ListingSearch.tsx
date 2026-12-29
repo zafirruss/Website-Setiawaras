@@ -11,10 +11,13 @@ import Icon from "@/components/Icon";
 export default function ListingSearch({
   initial,
   kategori,
+  param = "kategori",
   placeholder,
 }: {
   initial: string;
   kategori?: string;
+  /** Nama parameter filter di URL (mis. "dusun" untuk halaman berita). */
+  param?: string;
   placeholder: string;
 }) {
   const router = useRouter();
@@ -29,13 +32,13 @@ export default function ListingSearch({
     const timer = setTimeout(() => {
       last.current = q;
       const qs = new URLSearchParams();
-      if (kategori) qs.set("kategori", kategori);
+      if (kategori) qs.set(param, kategori);
       if (q) qs.set("q", q);
       const s = qs.toString();
       startTransition(() => router.replace(s ? `${pathname}?${s}` : pathname, { scroll: false }));
     }, 400);
     return () => clearTimeout(timer);
-  }, [value, kategori, pathname, router]);
+  }, [value, kategori, param, pathname, router]);
 
   return (
     <form className={`search-field ${pending ? "is-loading" : ""}`} role="search" action={pathname} method="get">
@@ -51,7 +54,7 @@ export default function ListingSearch({
         onChange={(e) => setValue(e.target.value)}
         placeholder={placeholder}
       />
-      {kategori && <input type="hidden" name="kategori" value={kategori} />}
+      {kategori && <input type="hidden" name={param} value={kategori} />}
       {value && (
         <button type="button" className="search-clear" aria-label="Hapus kata kunci" onClick={() => setValue("")}>
           <Icon name="close" size={15} />

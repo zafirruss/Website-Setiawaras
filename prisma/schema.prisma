@@ -30,6 +30,7 @@ enum IndicatorGroup {
   LINGKUNGAN_INFRASTRUKTUR
   KEBENCANAAN_KEAMANAN
   PENDIDIKAN
+  LAINNYA // data di bagian buatan pengguna (DataSection)
 }
 
 // FLOW = jumlah kejadian selama minggu itu (dijumlahkan antar minggu).
@@ -123,6 +124,8 @@ model VillageProfile {
   instagramUrl      String?
   facebookUrl       String?
   youtubeUrl        String?
+  // Nama akun TikTok resmi desa, mis. "@desasetiawaras" (tautan dibuat otomatis).
+  tiktokAccount     String?
   status            Status    @default(DRAFT)
   updatedAt         DateTime  @updatedAt
 }
@@ -270,6 +273,9 @@ model NewsArticle {
   excerpt     String
   body        String
   author      String?
+  // Dusun asal berita (kosong = berita tingkat desa/umum). Dipakai filter "berita per dusun" di website.
+  dusunId     String?
+  dusun       Dusun?     @relation(fields: [dusunId], references: [id], onDelete: SetNull)
   coverImage  String?
   coverAlt    String?
   status      Status     @default(DRAFT)
@@ -280,6 +286,7 @@ model NewsArticle {
   updatedAt   DateTime   @updatedAt
 
   @@index([status, publishedAt])
+  @@index([dusunId])
 }
 
 model AuditLog {
@@ -416,6 +423,7 @@ model Dusun {
   reports     WeeklyReport[]
   adjustments PopulationAdjustment[]
   officials   VillageOfficial[]
+  news        NewsArticle[]
 
   @@index([isActive, displayOrder])
 }
@@ -436,12 +444,42 @@ model Indicator {
   sortOrder     Int            @default(0)
   isActive      Boolean        @default(true)
   isSystem      Boolean        @default(false)
+  // Bagian buatan pengguna (menu Isi Data Desa → "Tambah bagian baru"). Dipakai bersama group = LAINNYA.
+  sectionId     String?
+  section       DataSection?   @relation(fields: [sectionId], references: [id], onDelete: SetNull)
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 
-  values WeeklyReportValue[]
+  values      WeeklyReportValue[]
+  directValue VillageDataValue?
 
   @@index([group, sortOrder])
+  @@index([sectionId])
+}
+
+/** Bagian data tambahan yang dibuat pemerintah desa, mis. "Pertanian" atau "Keagamaan". */
+model DataSection {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  indicators Indicator[]
+}
+
+/**
+ * Isian langsung angka tingkat desa (menu "Isi Data Desa"), mis. "KK penerima PKH = 312".
+ * Bila terisi, angka ini yang ditampilkan di dashboard publik untuk indikator tersebut,
+ * menggantikan hasil penjumlahan laporan mingguan dusun. Dikosongkan = kembali memakai laporan dusun.
+ */
+model VillageDataValue {
+  id            String    @id @default(cuid())
+  indicatorId   String    @unique
+  indicator     Indicator @relation(fields: [indicatorId], references: [id], onDelete: Cascade)
+  value         Int
+  updatedAt     DateTime  @updatedAt
+  updatedByName String?
 }
 
 model WeeklyReport {

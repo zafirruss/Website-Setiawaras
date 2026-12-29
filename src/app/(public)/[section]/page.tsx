@@ -30,14 +30,17 @@ export default async function ListingPage({
   searchParams,
 }: {
   params: Promise<{ section: string }>;
-  searchParams: Promise<{ page?: string; kategori?: string; q?: string }>;
+  searchParams: Promise<{ page?: string; kategori?: string; dusun?: string; q?: string }>;
 }) {
   const { section } = await params;
   const type = asType(section);
   if (!type) notFound();
   const sp = await searchParams;
   const q = (sp.q ?? "").trim().slice(0, 80);
-  const kategori = (sp.kategori ?? "").slice(0, 80);
+  // Berita disaring per dusun (?dusun=), konten lain per kategori (?kategori=).
+  const isNews = type === "berita";
+  const param = isNews ? "dusun" : "kategori";
+  const kategori = ((isNews ? sp.dusun : sp.kategori) ?? "").slice(0, 80);
   const result = await listEntries(type, {
     category: kategori || undefined,
     q: q || undefined,
@@ -55,13 +58,14 @@ export default async function ListingPage({
   const showcase = featured
     ? FEATURED[featured].items.filter((t) => !isHiddenByAdmin(adminRows[t.slug])).map((t) => withAdmin(t, adminRows[t.slug]))
     : [];
-  const showList = !featured || items.length > 0 || Boolean(q || kategori);
+  // Tanpa etalase unggulan, daftar (atau pesan "sedang disiapkan") selalu tampil.
+  const showList = !featured || showcase.length === 0 || items.length > 0 || Boolean(q || kategori);
 
   const info = pageText(await getSiteSettings(), type);
   const isPlant = type === "tanaman-obat";
   const chipHref = (slug?: string) => {
     const qs = new URLSearchParams();
-    if (slug) qs.set("kategori", slug);
+    if (slug) qs.set(param, slug);
     if (q) qs.set("q", q);
     const s = qs.toString();
     return s ? `/${type}?${s}` : `/${type}`;
@@ -78,7 +82,7 @@ export default async function ListingPage({
       />
       <section className="container section listing-section">
         {featured && showcase.length > 0 && <FeaturedShowcase section={featured} items={showcase} />}
-        {featured && showList && (
+        {featured && showcase.length > 0 && showList && (
           <div className="section-heading ws-more-heading">
             <div>
               <div className="eyebrow">
@@ -100,9 +104,9 @@ export default async function ListingPage({
         <>
         <div className="filter-bar">
           {chips.length > 0 ? (
-            <div className="filter-chips" aria-label="Filter kategori">
+            <div className="filter-chips" aria-label={isNews ? "Filter berita per dusun" : "Filter kategori"}>
               <Link href={chipHref()} className={!kategori ? "selected" : ""}>
-                Semua
+                {isNews ? "Semua Dusun" : "Semua"}
               </Link>
               {chips.map((c) => (
                 <Link key={c.slug} href={chipHref(c.slug)} className={kategori === c.slug ? "selected" : ""}>
@@ -113,16 +117,26 @@ export default async function ListingPage({
           ) : (
             <div />
           )}
-          <ListingSearch initial={q} kategori={kategori || undefined} placeholder={`Cari ${isPlant ? "tanaman" : type}...`} />
+          <ListingSearch initial={q} kategori={kategori || undefined} param={param} placeholder={`Cari ${isPlant ? "tanaman" : type}...`} />
         </div>
         {items.length > 0 ? (
-          <ListingView count={<>Menampilkan {total} {isPlant ? "tanaman" : "cerita & potensi"}</>}>
+          <ListingView
+            count={
+              <>
+                Menampilkan {total} {isPlant ? "tanaman" : isNews ? "berita" : "cerita & potensi"}
+                {isNews && kategori ? ` dari ${chips.find((c) => c.slug === kategori)?.name ?? "dusun terpilih"}` : ""}
+              </>
+            }
+          >
             {items.map((e) => (
               <Card key={e.id} entry={e} />
             ))}
           </ListingView>
         ) : q || kategori ? (
-          <EmptyState title="Belum menemukan yang dicari?" text="Coba kata kunci lain atau tampilkan semua kategori.">
+          <EmptyState
+            title={isNews && kategori && !q ? "Belum ada berita dari dusun ini" : "Belum menemukan yang dicari?"}
+            text={isNews ? "Coba kata kunci lain atau tampilkan berita dari semua dusun." : "Coba kata kunci lain atau tampilkan semua kategori."}
+          >
             <Link className="button" href={`/${type}`}>
               Tampilkan semua
               <Icon name="arrow" size={17} />
@@ -138,7 +152,7 @@ export default async function ListingPage({
             }
           />
         )}
-        <Pagination page={page} pages={pages} basePath={`/${type}`} params={{ kategori: kategori || undefined, q: q || undefined }} />
+        <Pagination page={page} pages={pages} basePath={`/${type}`} params={{ [param]: kategori || undefined, q: q || undefined }} />
         </>
         )}
       </section>

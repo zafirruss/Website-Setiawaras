@@ -6,6 +6,7 @@
 // - Penduduk = data awal dusun + Σ(lahir + pindah masuk − meninggal − pindah keluar) dari laporan APPROVED
 //              sejak tanggal data awal + koreksi resmi (PopulationAdjustment). Sama untuk laki-laki, perempuan, KK.
 // - Dusun tanpa laporan disetujui dihitung ke cakupan, BUKAN dianggap nol.
+// - Isian langsung (menu "Isi Data Desa", angka tingkat desa) MENGGANTIKAN hasil laporan dusun untuk indikator itu.
 // - Publik: agregat tingkat desa, hanya indikator publicVisible, indikator sensitif bernilai 1–4 → "< 5".
 //   Satu-satunya rincian per dusun yang dibuka ke publik adalah JUMLAH PENDUDUK (L/P/KK). Total desa = Σ dusun.
 import { AID_KEYS, DISEASE_KEYS, POPULATION_KEYS } from "@/lib/indicators";
@@ -21,6 +22,8 @@ export type StatsIndicator = {
   sensitive: boolean;
   isActive: boolean;
   sortOrder: number;
+  /** Nama bagian buatan pengguna (bila ada), untuk pengelompokan di dashboard publik. */
+  sectionName?: string | null;
 };
 
 export type StatsDusun = {
@@ -52,6 +55,9 @@ export type StatsAdjustment = {
   createdAt?: Date;
 };
 
+/** Angka tingkat desa yang diisi langsung oleh pemerintah desa (tanpa laporan dusun). */
+export type StatsDirect = { key: string; value: number; updatedAt: Date };
+
 export type Population = { male: number; female: number; households: number; total: number };
 
 export type DusunSummary = {
@@ -75,6 +81,8 @@ export type VillageStats = {
   flow4w: Record<string, number>;
   trend: { year: number; week: number; weekStart: Date; stunting: number | null; measured: number | null; disease: number; population: number | null }[];
   perDusun: DusunSummary[];
+  /** Kunci indikator yang angkanya berasal dari isian langsung desa. */
+  directKeys: string[];
 };
 
 const ZERO: Population = { male: 0, female: 0, households: 0, total: 0 };
@@ -163,9 +171,12 @@ export function computeVillageStats(input: {
   indicators: StatsIndicator[];
   reports: StatsReport[];
   adjustments: StatsAdjustment[];
+  direct?: StatsDirect[];
   trendWeeks?: number;
 }): VillageStats {
   const { dusuns, indicators, adjustments } = input;
+  const indicatorKeys = new Map(indicators.map((i) => [i.key, i]));
+  const direct = (input.direct ?? []).filter((d) => indicatorKeys.has(d.key));
   const trendWeeks = input.trendWeeks ?? 12;
   const active = dusuns.filter((d) => d.isActive);
   const ids = new Set(active.map((d) => d.id));
@@ -180,6 +191,7 @@ export function computeVillageStats(input: {
   const relevantAdjustments = adjustments.filter((a) => ids.has(a.dusunId));
   const lastAdjust = relevantAdjustments.reduce<number>((m, a) => Math.max(m, a.createdAt?.getTime() ?? a.effectiveDate.getTime()), 0);
   if (lastAdjust && (!updatedAt || lastAdjust > updatedAt.getTime())) updatedAt = new Date(lastAdjust);
+  for (const d of direct) if (!updatedAt || d.updatedAt > updatedAt) updatedAt = d.updatedAt;
 
   const perDusun: DusunSummary[] = active.map((d) => {
     let last: IsoWeek | null = null;
@@ -192,7 +204,15 @@ export function computeVillageStats(input: {
   const popSignature = perDusun
     .map((d) => `${d.id}:${d.name}:${d.population ? `${d.population.male},${d.population.female},${d.population.households}` : "-"}`)
     .join(";");
-  const version = [updatedAt?.toISOString() ?? "0", reports.length, relevantAdjustments.length, active.length, hash(popSignature)].join("|");
+  const directSignature = direct.map((d) => `${d.key}=${d.value}`).sort().join(";");
+  const version = [
+    updatedAt?.toISOString() ?? "0",
+    reports.length,
+    relevantAdjustments.length,
+    active.length,
+    hash(popSignature),
+    hash(directSignature),
+  ].join("|");
 
   const withPop = perDusun.filter((d) => d.population);
   const population = withPop.length ? withPop.reduce((acc, d) => addPop(acc, d.population!), ZERO) : null;
@@ -230,11 +250,17 @@ export function computeVillageStats(input: {
     }
   }
 
+  // Isian langsung desa menggantikan hasil laporan dusun.
+  for (const d of direct) {
+    if (indicatorKeys.get(d.key)!.kind === "STOCK") stock[d.key] = d.value;
+    else flow4w[d.key] = d.value;
+  }
+
   const reporting = latestWeek ? new Set(reports.filter((r) => r.year === latestWeek!.year && r.week === latestWeek!.week).map((r) => r.dusunId)).size : 0;
   const withData = new Set(reports.map((r) => r.dusunId)).size;
 
   return {
-    hasData: reports.length > 0 || population !== null,
+    hasData: reports.length > 0 || population !== null || direct.length > 0,
     version,
     updatedAt,
     latestWeek,
@@ -245,6 +271,7 @@ export function computeVillageStats(input: {
     flow4w,
     trend,
     perDusun,
+    directKeys: direct.map((d) => d.key),
   };
 }
 
@@ -264,7 +291,16 @@ function pct(n: number): string {
   return `${n.toLocaleString("id-ID", { maximumFractionDigits: 1, minimumFractionDigits: 1 })}%`;
 }
 
-export type PublicMetric = { key: string; label: string; unit: string; kind: "FLOW" | "STOCK"; value: Masked };
+export type PublicMetric = {
+  key: string;
+  label: string;
+  unit: string;
+  kind: "FLOW" | "STOCK";
+  value: Masked;
+  direct?: boolean;
+  /** Nama bagian buatan pengguna; kosong = "Data lainnya". */
+  section?: string;
+};
 
 export type PublicDusun = {
   id: string;
@@ -292,6 +328,8 @@ export type PublicStats = {
   disasters4w: Masked | null;
   affected4w: Masked | null;
   others: PublicMetric[];
+  /** Kunci indikator publik yang angkanya diisi langsung oleh pemerintah desa (bukan jumlah 4 minggu laporan dusun). */
+  direct: string[];
   trend: { label: string; start: string; stuntingPct: number | null; disease: number | null; population: number | null }[];
 };
 
@@ -323,6 +361,7 @@ export function emptyPublicStats(): PublicStats {
     disasters4w: null,
     affected4w: null,
     others: [],
+    direct: [],
     trend: [],
   };
 }
@@ -339,11 +378,12 @@ export function toPublicStats(stats: VillageStats, indicators: StatsIndicator[])
     return mask(stats.stock[key], ind.sensitive);
   };
   const flowOf = (keys: string[]): Masked | null => {
-    const inds = keys.map((k) => pub.get(k)).filter(Boolean) as StatsIndicator[];
-    if (inds.length === 0 || !stats.latestWeek) return null;
-    const total = inds.reduce((s, i) => s + (stats.flow4w[i.key] ?? 0), 0);
+    const inds = (keys.map((k) => pub.get(k)).filter(Boolean) as StatsIndicator[]).filter((i) => stats.flow4w[i.key] !== undefined);
+    if (inds.length === 0) return null;
+    const total = inds.reduce((s, i) => s + stats.flow4w[i.key], 0);
     return mask(total, inds.some((i) => i.sensitive));
   };
+  const directSet = new Set(stats.directKeys ?? []);
 
   let stunting: PublicStats["stunting"] = null;
   const stuntInd = pub.get("balita_stunting");
@@ -380,9 +420,19 @@ export function toPublicStats(stats: VillageStats, indicators: StatsIndicator[])
     .filter((i) => !FEATURED.has(i.key))
     .sort((a, b) => a.sortOrder - b.sortOrder)
     .flatMap((i) => {
-      const raw = i.kind === "STOCK" ? stats.stock[i.key] : stats.latestWeek ? (stats.flow4w[i.key] ?? 0) : undefined;
+      const raw = i.kind === "STOCK" ? stats.stock[i.key] : stats.flow4w[i.key];
       if (raw === undefined) return [];
-      return [{ key: i.key, label: i.label, unit: i.unit, kind: i.kind, value: mask(raw, i.sensitive) }];
+      return [
+        {
+          key: i.key,
+          label: i.label,
+          unit: i.unit,
+          kind: i.kind,
+          value: mask(raw, i.sensitive),
+          direct: directSet.has(i.key),
+          ...(i.sectionName ? { section: i.sectionName } : {}),
+        },
+      ];
     });
 
   const lw = stats.latestWeek ? weekInfo(stats.latestWeek.year, stats.latestWeek.week) : null;
@@ -414,6 +464,7 @@ export function toPublicStats(stats: VillageStats, indicators: StatsIndicator[])
     disasters4w: flowOf(["kejadian_bencana"]),
     affected4w: flowOf(["warga_terdampak_bencana"]),
     others,
+    direct: [...directSet].filter((k) => pub.has(k)),
     trend,
   };
 }

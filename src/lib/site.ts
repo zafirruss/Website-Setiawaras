@@ -19,7 +19,7 @@ export const profileMenu = [
   { name: "Tentang Desa", path: "profil", icon: "home", desc: "Identitas dan profil desa" },
   { name: "Sejarah", path: "sejarah", icon: "culture", desc: "Perjalanan desa dari masa ke masa" },
   { name: "Struktur Pemerintahan", path: "struktur-pemerintahan", icon: "tree", desc: "Perangkat pemerintah desa" },
-  { name: "Data Desa", path: "data-desa", icon: "chart", desc: "Penduduk, stunting, dan indikator lain" },
+  { name: "Data Desa", path: "data-desa", icon: "chart", desc: "Penduduk, stunting, bantuan sosial, dan lainnya" },
 ];
 
 export type EntryType = "wisata" | "umkm" | "budaya" | "tanaman-obat" | "berita";

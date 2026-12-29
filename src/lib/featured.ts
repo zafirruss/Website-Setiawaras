@@ -2,8 +2,9 @@
  * Konten unggulan (Wisata & UMKM) yang disimpan di kode agar selalu tampil lengkap, termasuk saat
  * database kosong. Foto sampul dari admin dengan slug yang sama otomatis menggantikan ilustrasi.
  */
-import { FEATURED_UMKM } from "@/lib/umkm-unggulan";
-import { FEATURED_TOURISM } from "@/lib/wisata-unggulan";
+// Etalase unggulan dikosongkan atas permintaan desa (29 Des 2026): Wisata & UMKM diisi sendiri lewat admin.
+// Isi lama tetap tersimpan di src/lib/wisata-unggulan.ts dan src/lib/umkm-unggulan.ts bila ingin ditampilkan lagi:
+// cukup ganti `items: []` di bawah menjadi FEATURED_TOURISM / FEATURED_UMKM.
 
 export type Source = { label: string; url: string };
 export type ArtKind = "cave" | "waterfall" | "durian" | "cattle" | "homestay" | "bricks";
@@ -43,7 +44,7 @@ export const FEATURED: Record<
     label: "Wisata Desa",
     moreEyebrow: "JELAJAHI LEBIH JAUH",
     moreTitle: "Wisata Lainnya di Setiawaras.",
-    items: FEATURED_TOURISM,
+    items: [],
   },
   umkm: {
     eyebrow: "USAHA & POTENSI EKONOMI",
@@ -52,7 +53,7 @@ export const FEATURED: Record<
     label: "UMKM Desa",
     moreEyebrow: "DUKUNG USAHA WARGA",
     moreTitle: "UMKM Lainnya di Setiawaras.",
-    items: FEATURED_UMKM,
+    items: [],
   },
 };
 

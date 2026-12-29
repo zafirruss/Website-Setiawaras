@@ -32,7 +32,8 @@ export type FieldDef = {
   rows?: number;
   half?: boolean; // tampil berdampingan dengan field half berikutnya
   options?: FieldOption[];
-  optionsKey?: "categories" | "healthIssues";
+  optionsKey?: "categories" | "healthIssues" | "dusuns";
+  emptyLabel?: string; // teks pilihan kosong pada select
   accept?: "image" | "doc"; // untuk tipe media
   noFuture?: boolean; // tanggal tidak boleh di masa depan
   int?: boolean; // angka harus bilangan bulat
@@ -356,18 +357,29 @@ export const MODULES: ModuleConfig[] = [
     addLabel: "Tambah Berita",
     icon: "file",
     titleField: "title",
+    subtitleField: "dusunName",
     slugSource: "title",
     hasSlug: true,
     hasPublishedAt: true,
     hasCreator: true,
     publicPath: "/berita",
+    intro: "Pilih dusun asal berita agar pengunjung bisa menyaring berita per dusun. Kosongkan pilihan dusun untuk berita tingkat desa.",
     priority: "P1",
     sortField: "updatedAt",
     sortDir: "desc",
     fields: [
       { name: "title", label: "Judul", type: "text", required: true, max: 150 },
-      { name: "slug", label: "Slug URL", type: "text", max: 80, half: true, help: "Dikosongkan = dibuat otomatis." },
+      {
+        name: "dusunId",
+        label: "Berita dari dusun",
+        type: "select",
+        optionsKey: "dusuns",
+        emptyLabel: "— Tingkat desa / umum —",
+        half: true,
+        help: "Pilih dusun tempat kejadian/kegiatan. Pengunjung dapat menyaring berita per dusun.",
+      },
       { name: "author", label: "Penulis / penerbit", type: "text", max: 120, half: true },
+      { name: "slug", label: "Slug URL", type: "text", max: 80, help: "Dikosongkan = dibuat otomatis." },
       { name: "excerpt", label: "Ringkasan", type: "textarea", required: true, max: 300, rows: 3 },
       { name: "body", label: "Isi berita", type: "textarea", required: true, max: 20000, rows: 10, help: "Pisahkan paragraf dengan satu baris kosong." },
       { name: "publishedAt", label: "Tanggal publikasi", type: "date", help: "Kosong = tanggal saat diterbitkan." },
@@ -406,4 +418,13 @@ export const PROFILE_FIELDS: FieldDef[] = [
   { name: "instagramUrl", label: "Instagram", type: "url", half: true },
   { name: "facebookUrl", label: "Facebook", type: "url", half: true },
   { name: "youtubeUrl", label: "YouTube", type: "url", half: true },
+  {
+    name: "tiktokAccount",
+    label: "Akun TikTok",
+    type: "text",
+    max: 100,
+    half: true,
+    placeholder: "@desasetiawaras",
+    help: "Tulis nama akunnya saja (mis. @desasetiawaras) atau tempel tautan profil TikTok. Tampil di halaman Profil, Kontak, dan bagian bawah website.",
+  },
 ];

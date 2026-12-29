@@ -10,7 +10,7 @@ import { getModule, PROFILE_FIELDS, type ModuleConfig } from "@/lib/modules";
 import { parseFields } from "@/lib/form";
 import { checkPublishable } from "@/lib/publish";
 import { can } from "@/lib/permissions";
-import { slugify } from "@/lib/utils";
+import { slugify, tiktokAccount } from "@/lib/utils";
 import type { ActionState } from "@/lib/types";
 
 class UserError extends Error {}
@@ -244,6 +244,16 @@ export async function saveProfile(_prev: ActionState, fd: FormData): Promise<Act
   if (!can(user.role, "content.publish")) status = existing?.status ?? "DRAFT";
   if (status === "PUBLISHED" && !parsed.data.villageName) {
     return { error: "Nama resmi desa wajib diisi sebelum profil diterbitkan." };
+  }
+  if (parsed.data.tiktokAccount) {
+    const tiktok = tiktokAccount(parsed.data.tiktokAccount);
+    if (!tiktok) {
+      return {
+        error: "Akun TikTok tidak valid. Tulis seperti @desasetiawaras (huruf, angka, titik, atau garis bawah).",
+        fieldErrors: { tiktokAccount: "Contoh: @desasetiawaras" },
+      };
+    }
+    parsed.data.tiktokAccount = tiktok.handle;
   }
 
   try {

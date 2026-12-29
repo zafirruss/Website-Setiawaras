@@ -59,7 +59,7 @@ export default async function NewReportPage({ searchParams }: { searchParams: Pr
       {indicators.length === 0 ? (
         <div className="admin-demo-banner">
           <p>
-            <strong>Belum ada indikator aktif.</strong> Hubungi Operator Desa.
+            <strong>Belum ada isian data yang aktif.</strong> Hubungi Operator Desa.
           </p>
         </div>
       ) : (

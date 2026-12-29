@@ -1,6 +1,6 @@
 // Akses data untuk halaman publik. Hanya konten berstatus PUBLISHED yang pernah dikembalikan.
 import { prisma, safe, critical } from "@/lib/db";
-import { FALLBACK_IMAGE, truncate, formatDate } from "@/lib/utils";
+import { FALLBACK_IMAGE, dusunLabel, truncate, formatDate } from "@/lib/utils";
 import type { EntryType } from "@/lib/site";
 
 export type Entry = {
@@ -17,6 +17,9 @@ export type Entry = {
 export type Chip = { slug: string; name: string };
 
 export const PAGE_SIZE = 12;
+
+/** Nilai filter untuk berita tingkat desa (tidak terkait dusun tertentu). */
+export const NEWS_GENERAL = "umum";
 
 const PUBLISHED = { status: "PUBLISHED" } as const;
 
@@ -128,12 +131,27 @@ const SPECS: Record<EntryType, Spec> = {
     delegate: () => prisma.newsArticle,
     searchKeys: ["title", "excerpt"],
     orderBy: { publishedAt: "desc" },
-    chips: async () => [],
+    include: { dusun: { select: { name: true, slug: true } } },
+    // Filter per dusun: slug dusun, atau "umum" untuk berita tingkat desa (tanpa dusun).
+    filter: (slug) => (slug === NEWS_GENERAL ? { dusunId: null } : { dusun: { slug } }),
+    chips: async () => {
+      const [dusuns, general] = await Promise.all([
+        prisma.dusun.findMany({
+          where: { news: { some: PUBLISHED } },
+          orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
+          select: { slug: true, name: true },
+        }),
+        prisma.newsArticle.count({ where: { ...PUBLISHED, dusunId: null } }),
+      ]);
+      const chips = dusuns.map((d) => ({ slug: d.slug, name: dusunLabel(d.name) }));
+      // Pilihan "Tingkat Desa" hanya berguna bila ada berita dusun juga.
+      return chips.length && general ? [{ slug: NEWS_GENERAL, name: "Tingkat Desa" }, ...chips] : chips;
+    },
     map: (r) => ({
       id: r.slug,
       type: "berita",
       title: r.title,
-      category: "Berita",
+      category: r.dusun ? dusunLabel(r.dusun.name) : "Berita Desa",
       image: img(r),
       description: r.excerpt,
       meta: formatDate(r.publishedAt),
@@ -210,7 +228,7 @@ const DETAIL_INCLUDE: Record<EntryType, any> = {
   umkm: { category: true },
   budaya: { category: true },
   "tanaman-obat": { healthIssues: { include: { healthIssue: true } } },
-  berita: {},
+  berita: { dusun: { select: { name: true, slug: true } } },
 };
 
 export async function getDetail(type: EntryType, slug: string): Promise<any | null> {

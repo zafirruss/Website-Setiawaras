@@ -93,6 +93,7 @@ const paths: Record<string, React.ReactNode> = {
     </>
   ),
   play: <path d="m9 5 11 7-11 7V5Z" />,
+  tiktok: <path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.4 2.6 2.4 4.6 5 5" />,
   calendar: (
     <>
       <rect x="3" y="5" width="18" height="16" rx="2" />

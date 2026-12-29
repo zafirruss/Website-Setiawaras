@@ -15,6 +15,11 @@ import { getSiteSettings } from "@/lib/site-settings-server";
 export const metadata: Metadata = { title: { default: "Dashboard Admin", template: "%s | Admin Setiawaras" }, robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
+/** Memberi judul bagian pada item pertama kelompok menu. */
+function withSection(section: string, items: NavItem[]): NavItem[] {
+  return items.map((item, i) => (i === 0 ? { ...item, section } : item));
+}
+
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   const r = user.role;
@@ -27,15 +32,15 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   const content = can(r, "content.edit");
   const items: NavItem[] = [
     { href: "/admin", label: "Ringkasan", icon: "grid" },
-    ...(seesReports ? [{ href: "/admin/laporan", label: "Laporan Mingguan", icon: "clipboard", badge: pending, section: "DATA DESA" }] : []),
-    ...(can(r, "rekap.view") ? [{ href: "/admin/rekap", label: "Rekap Dusun", icon: "chart" }] : []),
-    ...(can(r, "population.adjust") ? [{ href: "/admin/penduduk", label: "Koreksi Penduduk", icon: "users" }] : []),
-    ...(can(r, "master.manage")
-      ? [
-          { href: "/admin/dusun", label: "Dusun", icon: "pin" },
-          { href: "/admin/indikator", label: "Indikator", icon: "list" },
-        ]
-      : []),
+    ...withSection("DATA DESA", [
+      ...(can(r, "data.input") ? [{ href: "/admin/isi-data", label: "Isi Data Desa", icon: "edit" }] : []),
+      ...(seesReports ? [{ href: "/admin/laporan", label: "Laporan Mingguan", icon: "clipboard", badge: pending }] : []),
+      ...(can(r, "rekap.view") ? [{ href: "/admin/rekap", label: "Rekap Dusun", icon: "chart" }] : []),
+      ...(can(r, "population.adjust") ? [{ href: "/admin/penduduk", label: "Koreksi Penduduk", icon: "users" }] : []),
+      // Menu pengaturan indikator sengaja tidak ditampilkan (membingungkan pihak desa).
+      // Halamannya tetap ada di /admin/indikator untuk keperluan teknis Super Admin/Operator.
+      ...(can(r, "master.manage") ? [{ href: "/admin/dusun", label: "Dusun", icon: "pin" }] : []),
+    ]),
     ...(can(r, "struktur.manage") ? [{ href: "/admin/struktur", label: "Struktur Pemerintahan", icon: "tree" }] : []),
     ...(content
       ? [

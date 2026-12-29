@@ -1,7 +1,7 @@
 import { PageHero } from "@/components/public/ui";
 import ProfileTabs, { type ProfileView } from "@/components/public/ProfileTabs";
 import { getProfile } from "@/lib/queries";
-import { formatDate, paragraphs } from "@/lib/utils";
+import { formatDate, paragraphs, tiktokAccount } from "@/lib/utils";
 import { pageText } from "@/lib/site-settings";
 import { getSiteSettings } from "@/lib/site-settings-server";
 
@@ -15,6 +15,7 @@ export default async function ProfilePage({ initialTab }: { initialTab: "Tentang
     region,
     address: p?.address ?? null,
     contact: contacts,
+    tiktok: tiktokAccount(p?.tiktokAccount),
     tagline: p?.tagline ?? null,
     about: paragraphs(p?.fullDescription ?? p?.shortDescription),
     history: paragraphs(p?.history),

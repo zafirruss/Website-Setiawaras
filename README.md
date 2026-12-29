@@ -129,9 +129,21 @@ Matriks lengkap ada di `src/lib/permissions.ts` dan diuji di `tests/permissions.
 - **Rekap Dusun** (`/admin/rekap`): status per dusun, ketepatan waktu, kepatuhan 8 minggu, daftar dusun belum melapor dengan
   tombol pengingat WhatsApp (nomor telepon akun Kepala Dusun), dan **Ekspor CSV**.
 
+## Isi Data Desa (isian langsung)
+
+Menu *Isi Data Desa* (`/admin/isi-data`, untuk Super Admin, Kepala Desa, Operator Desa) adalah cara termudah mengisi angka:
+pengguna memilih dulu jenis data (Jumlah Penduduk, Bantuan Sosial & UMKM, Kesehatan, Pendidikan, Lingkungan & Jalan,
+Bencana & Keamanan), lalu hanya kolom bagian itu yang tampil (mis. "KK penerima PKH" → ketik `312`). Menyimpan satu bagian
+tidak mengubah bagian lain.
+
+- Angka disimpan di tabel `VillageDataValue` (satu angka tingkat desa per indikator) dan **menggantikan** hasil laporan
+  mingguan dusun untuk indikator itu di dashboard. Kolom dikosongkan = kembali memakai laporan dusun.
+- Jumlah penduduk per dusun yang diubah di sini menjadi data awal dusun per hari ini; mutasi dari laporan berikutnya tetap dihitung.
+- Setiap penyimpanan tercatat di riwayat (aksi `DATA_INPUT`) dan langsung memperbarui `/data-desa`.
+
 ## Indikator laporan
 
-Indikator bawaan (dibuat oleh seed, bisa diubah di menu *Indikator*): kependudukan (kelahiran, kematian, pindah masuk/keluar
+Indikator bawaan (dibuat oleh seed, menu pengaturannya disembunyikan dari panel; halaman teknisnya tetap di `/admin/indikator`): kependudukan (kelahiran, kematian, pindah masuk/keluar
 per jenis kelamin, KK bertambah/berkurang), kesehatan (balita terdata, stunting, gizi kurang/buruk, ibu hamil, ibu hamil
 risiko tinggi, kasus baru ISPA/diare/DBD/lainnya, kegiatan posyandu), sosial ekonomi (KK penerima PKH/BPNT/BLT, UMKM),
 pendidikan, lingkungan & infrastruktur, kebencanaan & keamanan. Daftar lengkap: `src/lib/indicators.ts`.

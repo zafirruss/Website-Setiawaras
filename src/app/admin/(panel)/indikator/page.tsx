@@ -7,7 +7,7 @@ import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { GROUP_LABEL, GROUP_ORDER, KIND_LABEL } from "@/lib/indicators";
 
-export const metadata: Metadata = { title: "Indikator Laporan" };
+export const metadata: Metadata = { title: "Atur Jenis Data" };
 
 export default async function IndicatorListPage() {
   await requireUser("master.manage");
@@ -23,16 +23,26 @@ export default async function IndicatorListPage() {
             <span />
             MASTER DATA
           </div>
-          <h1>Indikator Laporan</h1>
+          <h1>Atur Jenis Data</h1>
           <p>
-            Isian laporan mingguan Kepala Dusun. Semua nilai berupa angka total (bukan data perorangan). Indikator bawaan dipakai
-            rumus dashboard, sehingga kunci dan jenisnya tidak dapat diubah.
+            Daftar jenis data (indikator) yang diisi desa, mis. “KK penerima PKH”. Halaman ini hanya untuk menambah atau mengatur
+            jenisnya. Indikator bawaan dipakai rumus dashboard, sehingga kunci dan jenisnya tidak dapat diubah.
           </p>
         </div>
         <Link className="button" href="/admin/indikator/baru">
           <Icon name="plus" size={17} />
           Tambah Indikator
         </Link>
+      </div>
+      <div className="admin-demo-banner">
+        <Icon name="edit" size={19} />
+        <p>
+          <strong>Ingin mengisi angkanya?</strong> (mis. jumlah penerima PKH ada berapa) Buka menu{" "}
+          <Link className="text-link" href="/admin/isi-data">
+            Isi Data Desa
+          </Link>
+          , lalu ketik angkanya langsung di kolom yang tersedia.
+        </p>
       </div>
       {rows.length === 0 && (
         <div className="admin-demo-banner">

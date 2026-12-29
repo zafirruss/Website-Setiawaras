@@ -18,7 +18,7 @@ type Props = {
   action: (prev: ActionState, fd: FormData) => Promise<ActionState>;
   hidden: Record<string, string>;
   role: Role;
-  options: { categories: FieldOption[]; healthIssues: FieldOption[] };
+  options: { categories: FieldOption[]; healthIssues: FieldOption[]; dusuns?: FieldOption[] };
   media: Record<string, { url: string; name: string }>;
   status: Status;
   cancelHref: string;
@@ -43,7 +43,7 @@ export default function AdminForm({ fields, initial, action, hidden, role, optio
 
   function optionsFor(f: FieldDef): FieldOption[] {
     if (f.options) return f.options;
-    if (f.optionsKey) return options[f.optionsKey];
+    if (f.optionsKey) return options[f.optionsKey] ?? [];
     return [];
   }
 
@@ -131,7 +131,7 @@ export default function AdminForm({ fields, initial, action, hidden, role, optio
             {f.label}
             {star}
             <select name={f.name} defaultValue={value ?? ""} required={f.required}>
-              {!f.required && <option value="">— Tanpa pilihan —</option>}
+              {!f.required && <option value="">{f.emptyLabel ?? "— Tanpa pilihan —"}</option>}
               {f.required && <option value="">Pilih…</option>}
               {opts.map((o) => (
                 <option key={o.value} value={o.value}>

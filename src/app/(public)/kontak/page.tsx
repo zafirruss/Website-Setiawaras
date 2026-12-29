@@ -9,7 +9,7 @@ import { pageInfo } from "@/lib/site";
 import { pageText } from "@/lib/site-settings";
 import { getSiteSettings } from "@/lib/site-settings-server";
 import { mapsLink } from "@/lib/featured";
-import { telHref, whatsappHref } from "@/lib/utils";
+import { telHref, tiktokAccount, whatsappHref } from "@/lib/utils";
 
 /** Alamat kantor desa menurut Jadesta Kemenparekraf dan peta desa resmi. */
 const OFFICE_ADDRESS =
@@ -24,6 +24,13 @@ export const metadata: Metadata = {
 
 export default async function ContactPage() {
   const p = await getProfile({ strict: true });
+  const tiktok = tiktokAccount(p?.tiktokAccount);
+  const socials = [
+    tiktok && { icon: "tiktok", label: `TikTok ${tiktok.handle}`, href: tiktok.url },
+    p?.instagramUrl && { icon: "instagram", label: "Instagram", href: p.instagramUrl },
+    p?.facebookUrl && { icon: "users", label: "Facebook", href: p.facebookUrl },
+    p?.youtubeUrl && { icon: "play", label: "YouTube", href: p.youtubeUrl },
+  ].filter(Boolean) as { icon: string; label: string; href: string }[];
   const [info, feedback] = await Promise.all([getSiteSettings().then((s) => pageText(s, "kontak")), getPublicFeedback()]);
   const place = [
     p?.address,
@@ -124,6 +131,19 @@ export default async function ContactPage() {
               <Icon name="clock" size={16} />{" "}
               {p?.officeHours || "Jadwal resmi menunggu konfirmasi desa."}
             </p>
+            {socials.length > 0 && (
+              <>
+                <h3>Media Sosial Desa</h3>
+                {socials.map((m) => (
+                  <p key={m.href}>
+                    <Icon name={m.icon} size={16} />{" "}
+                    <a className="text-link" href={m.href} target="_blank" rel="noopener noreferrer">
+                      {m.label}
+                    </a>
+                  </p>
+                ))}
+              </>
+            )}
             <h3>Lokasi Kantor Desa</h3>
             <div className="contact-map has-embed">
               <iframe

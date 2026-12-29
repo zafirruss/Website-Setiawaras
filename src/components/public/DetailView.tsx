@@ -5,7 +5,7 @@ import { PhotoViewer } from "@/components/public/Lightbox";
 import { Card, LinkButton, Paragraphs, SafetyNote, SectionTitle } from "@/components/public/ui";
 import { pageInfo, type EntryType } from "@/lib/site";
 import type { Entry } from "@/lib/queries";
-import { FALLBACK_IMAGE, formatDate, paragraphs, telHref, whatsappHref } from "@/lib/utils";
+import { FALLBACK_IMAGE, dusunLabel, formatDate, paragraphs, telHref, whatsappHref } from "@/lib/utils";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -245,6 +245,15 @@ export default function DetailView({
             {type === "berita" && (
               <>
                 <Row label="Tanggal">{formatDate(data.publishedAt) || NA}</Row>
+                <Row label="Asal berita">
+                  {data.dusun ? (
+                    <Link className="text-link" href={`/berita?dusun=${encodeURIComponent(data.dusun.slug)}`}>
+                      {dusunLabel(data.dusun.name)}
+                    </Link>
+                  ) : (
+                    "Tingkat desa"
+                  )}
+                </Row>
                 <Row label="Penulis / penerbit">{data.author || "Pemerintah Desa Setiawaras"}</Row>
               </>
             )}

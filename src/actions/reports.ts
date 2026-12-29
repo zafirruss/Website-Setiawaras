@@ -57,7 +57,7 @@ export async function saveReport(_prev: ActionState, fd: FormData): Promise<Acti
   if (!notes.success) return { error: notes.error.issues[0]?.message, fieldErrors: { notes: notes.error.issues[0]?.message ?? "" } };
 
   const indicators = await activeIndicators();
-  if (indicators.length === 0) return { error: "Belum ada indikator aktif. Hubungi Operator Desa." };
+  if (indicators.length === 0) return { error: "Belum ada isian data yang aktif. Hubungi Operator Desa." };
   const raw: Record<string, string> = {};
   for (const ind of indicators) raw[ind.key] = String(fd.get(`v_${ind.key}`) ?? "");
   const parsed = parseValues(indicators, raw);

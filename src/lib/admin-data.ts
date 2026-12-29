@@ -1,20 +1,26 @@
 import "server-only";
 import { prisma } from "@/lib/db";
 import type { FieldDef, FieldOption, ModuleConfig } from "@/lib/modules";
-import { toDateInput } from "@/lib/utils";
+import { dusunLabel, toDateInput } from "@/lib/utils";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-export async function loadFormOptions(mod?: ModuleConfig): Promise<{ categories: FieldOption[]; healthIssues: FieldOption[] }> {
-  const [categories, issues] = await Promise.all([
+export async function loadFormOptions(
+  mod?: ModuleConfig,
+): Promise<{ categories: FieldOption[]; healthIssues: FieldOption[]; dusuns: FieldOption[] }> {
+  const [categories, issues, dusuns] = await Promise.all([
     mod?.categoryType
       ? prisma.contentCategory.findMany({ where: { type: mod.categoryType }, orderBy: { name: "asc" } })
       : Promise.resolve([]),
     mod?.key === "tanaman-obat" ? prisma.healthIssue.findMany({ orderBy: { name: "asc" } }) : Promise.resolve([]),
+    mod?.fields.some((f) => f.optionsKey === "dusuns")
+      ? prisma.dusun.findMany({ orderBy: [{ displayOrder: "asc" }, { name: "asc" }], select: { id: true, name: true, isActive: true } })
+      : Promise.resolve([]),
   ]);
   return {
     categories: categories.map((c) => ({ value: c.id, label: c.name })),
     healthIssues: issues.map((h) => ({ value: h.id, label: h.status === "PUBLISHED" ? h.name : `${h.name} (belum terbit)` })),
+    dusuns: dusuns.map((d) => ({ value: d.id, label: d.isActive ? dusunLabel(d.name) : `${dusunLabel(d.name)} (nonaktif)` })),
   };
 }
 

@@ -136,6 +136,48 @@ describe("stats.ts", () => {
     expect(after.version).not.toBe(before.version);
   });
 
+  it("isian langsung desa menggantikan angka laporan dusun & tampil walau belum ada laporan", () => {
+    const at = new Date("2026-12-01T03:00:00Z");
+    const extra = [...indicators, I("kk_penerima_pkh", "STOCK")];
+    // Tanpa laporan sama sekali: angka isian langsung tetap tampil.
+    const only = computeVillageStats({
+      dusuns: [D("A", { baselineDate: null })],
+      indicators: extra,
+      reports: [],
+      adjustments: [],
+      direct: [{ key: "kk_penerima_pkh", value: 312, updatedAt: at }, { key: "kasus_baru_ispa", value: 7, updatedAt: at }],
+    });
+    expect(only.hasData).toBe(true);
+    expect(only.updatedAt).toEqual(at);
+    const pub = toPublicStats(only, extra);
+    expect(pub.aid).toEqual([{ key: "kk_penerima_pkh", label: "kk_penerima_pkh", value: { value: 312, label: "312" } }]);
+    expect(pub.disease4w?.value).toBe(7);
+    expect(pub.direct.sort()).toEqual(["kasus_baru_ispa", "kk_penerima_pkh"]);
+
+    // Dengan laporan: isian langsung diutamakan; indikator lain tetap dari laporan.
+    const reports = [R("A", 40, { balita_terdata: 50, umkm_aktif: 4 })];
+    const both = computeVillageStats({
+      dusuns: [D("A")],
+      indicators,
+      reports,
+      adjustments: [],
+      direct: [{ key: "umkm_aktif", value: 20, updatedAt: at }, { key: "tidak_ada", value: 1, updatedAt: at }],
+    });
+    expect(both.stock.umkm_aktif).toBe(20);
+    expect(both.stock.balita_terdata).toBe(50);
+    expect(both.directKeys).toEqual(["umkm_aktif"]);
+    const without = computeVillageStats({ dusuns: [D("A")], indicators, reports, adjustments: [] });
+    expect(without.version).not.toBe(both.version);
+  });
+
+  it("data tambahan membawa nama bagiannya ke dashboard publik", () => {
+    const at = new Date("2026-12-01T03:00:00Z");
+    const extra = [...indicators, I("d_petani", "STOCK", { group: "LAINNYA", sectionName: "Pertanian" })];
+    const s = computeVillageStats({ dusuns: [D("A")], indicators: extra, reports: [], adjustments: [], direct: [{ key: "d_petani", value: 120, updatedAt: at }] });
+    const pub = toPublicStats(s, extra);
+    expect(pub.others.find((o) => o.key === "d_petani")).toMatchObject({ section: "Pertanian", direct: true, value: { value: 120 } });
+  });
+
   it("tanpa data → hasData false", () => {
     const s = computeVillageStats({ dusuns: [D("A", { baselineDate: null })], indicators, reports: [], adjustments: [] });
     expect(s.hasData).toBe(false);

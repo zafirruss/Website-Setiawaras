@@ -11,6 +11,7 @@ export type ProfileView = {
   region: string | null;
   address: string | null;
   contact: string | null;
+  tiktok: { handle: string; url: string } | null;
   tagline: string | null;
   about: string[];
   history: string[];
@@ -100,6 +101,16 @@ export default function ProfileTabs({ view, initialTab }: { view: ProfileView; i
                   {view.contact && <CopyButton text={view.contact} label="Salin" />}
                 </dd>
               </div>
+              {view.tiktok && (
+                <div>
+                  <dt>TikTok</dt>
+                  <dd>
+                    <a className="text-link" href={view.tiktok.url} target="_blank" rel="noopener noreferrer">
+                      <Icon name="tiktok" size={15} /> {view.tiktok.handle}
+                    </a>
+                  </dd>
+                </div>
+              )}
             </dl>
           </>
         )}

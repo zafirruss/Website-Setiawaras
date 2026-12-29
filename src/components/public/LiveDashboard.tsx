@@ -220,14 +220,19 @@ export default function LiveDashboard({ initial }: { initial: PublicStats }) {
         <Icon name="chart" size={38} />
         <h3>Data desa sedang disiapkan</h3>
         <p>
-          Angka akan tampil otomatis setelah laporan mingguan kepala dusun disetujui Kepala Desa. Silakan kembali beberapa waktu
-          lagi.
+          Angka akan tampil otomatis setelah pemerintah desa mengisi data desa atau laporan mingguan kepala dusun disetujui.
+          Silakan kembali beberapa waktu lagi.
         </p>
       </div>
     );
   }
 
   const lw = s.latestWeek;
+  const direct = new Set(s.direct ?? []);
+  // Data tambahan dikelompokkan per bagian buatan desa; sisanya di "Data lainnya".
+  const otherGroups = [...s.others.reduce((m, o) => m.set(o.section ?? "Data lainnya", [...(m.get(o.section ?? "Data lainnya") ?? []), o]), new Map<string, typeof s.others>())];
+  /** Keterangan periode: isian langsung desa = angka terbaru; dari laporan dusun = jumlah 4 minggu terakhir. */
+  const period = (keys: string[]) => (keys.some((k) => direct.has(k)) ? "data terbaru dari desa" : "4 minggu terakhir");
   return (
     <div className={`live-dashboard ${flash ? "is-updated" : ""}`}>
       <div className="live-bar">
@@ -239,12 +244,14 @@ export default function LiveDashboard({ initial }: { initial: PublicStats }) {
           Terakhir diperbarui: <strong>{s.updatedAt ? `${fmtDateTime.format(new Date(s.updatedAt))} WIB` : "–"}</strong>
           {lw && (
             <>
-              {" · "}Data minggu ke-{lw.week} ({fmtDay.format(new Date(lw.start))} – {fmtDay.format(new Date(lw.end))})
+              {" · "}Laporan dusun minggu ke-{lw.week} ({fmtDay.format(new Date(lw.start))} – {fmtDay.format(new Date(lw.end))})
             </>
           )}
         </span>
         <span className="coverage-badge">
-          Data dari {s.coverage.reporting} dari {s.coverage.total} dusun
+          {s.coverage.reporting > 0 || direct.size === 0
+            ? `Laporan dari ${s.coverage.reporting} dari ${s.coverage.total} dusun`
+            : "Diisi langsung oleh pemerintah desa"}
         </span>
         <span className="sr-only" aria-live="polite">
           {flash ? "Data diperbarui." : ""}
@@ -295,7 +302,7 @@ export default function LiveDashboard({ initial }: { initial: PublicStats }) {
         <Tile label="Ibu hamil" icon="heart" sub="kondisi terkini">
           <Num m={s.pregnant} />
         </Tile>
-        <Tile label="Kasus penyakit" icon="clipboard" sub="ISPA, diare, DBD, lainnya · 4 minggu terakhir">
+        <Tile label="Kasus penyakit" icon="clipboard" sub={`ISPA, diare, DBD, lainnya · ${period(["kasus_baru_ispa", "kasus_baru_diare", "kasus_baru_dbd", "kasus_baru_lainnya"])}`}>
           <Num m={s.disease4w} />
         </Tile>
         <Tile
@@ -305,7 +312,15 @@ export default function LiveDashboard({ initial }: { initial: PublicStats }) {
         >
           {s.aid.length ? s.aid.map((a) => a.value.label).join(" / ") : "–"}
         </Tile>
-        <Tile label="Kejadian bencana" icon="shield" sub={s.affected4w ? `${s.affected4w.label} warga terdampak · 4 minggu terakhir` : "4 minggu terakhir"}>
+        <Tile
+          label="Kejadian bencana"
+          icon="shield"
+          sub={
+            s.affected4w
+              ? `${s.affected4w.label} warga terdampak · ${period(["kejadian_bencana", "warga_terdampak_bencana"])}`
+              : period(["kejadian_bencana"])
+          }
+        >
           <Num m={s.disasters4w} />
         </Tile>
       </div>
@@ -323,25 +338,25 @@ export default function LiveDashboard({ initial }: { initial: PublicStats }) {
         />
       </div>
 
-      {s.others.length > 0 && (
-        <div className="other-metrics">
-          <h3>Indikator lainnya</h3>
+      {otherGroups.map(([title, metrics]) => (
+        <div className="other-metrics" key={title}>
+          <h3>{title}</h3>
           <dl>
-            {s.others.map((o) => (
+            {metrics.map((o) => (
               <div key={o.key}>
                 <dt>{o.label}</dt>
                 <dd>
-                  <Num m={o.value} /> <small>{o.unit}{o.kind === "FLOW" ? " · 4 minggu" : ""}</small>
+                  <Num m={o.value} /> <small>{o.unit}{o.kind === "FLOW" && !o.direct ? " · 4 minggu" : ""}</small>
                 </dd>
               </div>
             ))}
           </dl>
         </div>
-      )}
+      ))}
 
       <p className="data-disclaimer">
         <Icon name="info" size={16} />
-        Data agregat dari laporan kepala dusun yang telah disetujui Kepala Desa. Bukan data individu. Angka sensitif di bawah 5
+        Data agregat dari laporan kepala dusun yang telah disetujui Kepala Desa dan isian langsung pemerintah desa. Bukan data individu. Angka sensitif di bawah 5
         ditampilkan “&lt; 5” untuk melindungi privasi warga.
       </p>
     </div>

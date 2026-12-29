@@ -7,7 +7,7 @@ import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { getModule } from "@/lib/modules";
 import { can } from "@/lib/permissions";
-import { formatDate } from "@/lib/utils";
+import { dusunLabel, formatDate } from "@/lib/utils";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -37,7 +37,13 @@ export default async function ModuleListPage({
   const where: any = {};
   if (status) where.status = status;
   if (q) where[mod.titleField] = { contains: q, mode: "insensitive" };
-  const include = mod.categoryType ? { category: true } : mod.key === "galeri" ? { media: true } : undefined;
+  const include = mod.categoryType
+    ? { category: true }
+    : mod.key === "galeri"
+      ? { media: true }
+      : mod.key === "berita"
+        ? { dusun: { select: { name: true } } }
+        : undefined;
   const delegate = (prisma as any)[mod.model];
   const [rows, total] = await Promise.all([
     delegate.findMany({
@@ -110,7 +116,15 @@ export default async function ModuleListPage({
               {rows.map((r: any) => {
                 const title = String(r[mod.titleField] ?? "");
                 const subtitle =
-                  mod.subtitleField === "categoryName" ? r.category?.name : mod.subtitleField ? r[mod.subtitleField] : null;
+                  mod.subtitleField === "categoryName"
+                    ? r.category?.name
+                    : mod.subtitleField === "dusunName"
+                      ? r.dusun
+                        ? dusunLabel(r.dusun.name)
+                        : "Tingkat desa"
+                      : mod.subtitleField
+                        ? r[mod.subtitleField]
+                        : null;
                 return (
                   <tr key={r.id}>
                     <td>

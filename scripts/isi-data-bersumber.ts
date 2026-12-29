@@ -13,6 +13,9 @@
  * agar diisi pemerintah desa lewat dashboard admin.
  *
  * Aman dijalankan ulang (upsert berdasarkan slug).
+ *
+ * PERHATIAN (29 Des 2026): atas permintaan desa, data Wisata & UMKM sengaja DIKOSONGKAN agar diisi sendiri lewat admin.
+ * Menjalankan skrip ini akan MEMBUAT ULANG 2 wisata dan 4 UMKM. Cadangan data yang dihapus: backups/wisata-umkm-2026-12-29.json
  */
 import { PrismaClient, type CategoryType } from "@prisma/client";
 import { entries as demoEntries } from "../prisma/demo-data";

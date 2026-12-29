@@ -5,6 +5,7 @@ import { allowedActions, canEditReport, canPerform, canViewReport, reportScope, 
 const matrix: Record<Capability, string[]> = {
   "users.manage": ["SUPERADMIN"],
   "master.manage": ["SUPERADMIN", "OPERATOR_DESA"],
+  "data.input": ["SUPERADMIN", "KEPALA_DESA", "OPERATOR_DESA"],
   "struktur.manage": ["SUPERADMIN", "KEPALA_DESA", "OPERATOR_DESA"],
   "content.edit": ["SUPERADMIN", "KEPALA_DESA", "OPERATOR_DESA", "PERANGKAT_DESA"],
   "content.publish": ["SUPERADMIN", "KEPALA_DESA", "OPERATOR_DESA"],

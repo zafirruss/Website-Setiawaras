@@ -3,9 +3,11 @@ import Icon from "@/components/Icon";
 import { Brand, Lines, type BrandInfo } from "@/components/public/ui";
 import type { VillageProfile } from "@prisma/client";
 import type { SiteSettings } from "@/lib/site-settings";
+import { tiktokAccount } from "@/lib/utils";
 
 export default function Footer({ profile, settings: s, brand }: { profile: VillageProfile | null; settings: SiteSettings; brand: BrandInfo }) {
   const year = new Date().getFullYear();
+  const tiktok = tiktokAccount(profile?.tiktokAccount);
   const place = [profile?.villageName ? `Desa ${profile.villageName}` : "Desa Setiawaras", profile?.regency, profile?.province]
     .filter(Boolean)
     .join(", ");
@@ -74,6 +76,11 @@ export default function Footer({ profile, settings: s, brand }: { profile: Villa
               {profile?.youtubeUrl && (
                 <a href={profile.youtubeUrl} target="_blank" rel="noopener noreferrer">
                   YouTube
+                </a>
+              )}
+              {tiktok && (
+                <a href={tiktok.url} target="_blank" rel="noopener noreferrer" aria-label={`TikTok ${tiktok.handle}`}>
+                  TikTok {tiktok.handle}
                 </a>
               )}
             </div>

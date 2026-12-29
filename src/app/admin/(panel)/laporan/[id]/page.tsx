@@ -143,7 +143,7 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
                 <table>
                   <thead>
                     <tr>
-                      <th>Indikator</th>
+                      <th>Data</th>
                       <th>Minggu ini</th>
                       <th>Minggu lalu</th>
                       <th>Selisih</th>

@@ -178,6 +178,19 @@ export default async function DashboardPage() {
         </div>
       </div>
 
+      {can(user.role, "data.input") && (
+        <div className="admin-demo-banner">
+          <Icon name="edit" size={19} />
+          <p>
+            <strong>Mengisi angka data desa?</strong> (jumlah penduduk, penerima PKH/BPNT/BLT, balita, ibu hamil, dan lainnya) Buka{" "}
+            <Link className="text-link" href="/admin/isi-data">
+              Isi Data Desa
+            </Link>{" "}
+            lalu ketik angkanya langsung di kolom yang tersedia.
+          </p>
+        </div>
+      )}
+
       <ReportOverview user={user} />
 
       <div className="admin-stats">

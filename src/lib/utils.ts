@@ -108,3 +108,25 @@ export function whatsappHref(number: string): string {
 export function telHref(number: string): string {
   return "tel:" + number.replace(/[^\d+]/g, "");
 }
+
+/** Pola nama akun TikTok: huruf, angka, titik, garis bawah (2–24 karakter). */
+export const TIKTOK_HANDLE = /^[A-Za-z0-9._]{2,24}$/;
+
+/**
+ * Menormalkan isian akun TikTok: "@desa", "desa", atau tautan "https://www.tiktok.com/@desa"
+ * menjadi { handle: "@desa", url: "https://www.tiktok.com/@desa" }. Null bila tidak valid/kosong.
+ */
+export function tiktokAccount(value: string | null | undefined): { handle: string; url: string } | null {
+  let v = (value ?? "").trim();
+  if (!v) return null;
+  const fromUrl = v.match(/^(?:https?:\/\/)?(?:www\.|m\.)?tiktok\.com\/@([^/?#]+)/i);
+  if (fromUrl) v = fromUrl[1];
+  v = v.replace(/^@/, "");
+  if (!TIKTOK_HANDLE.test(v)) return null;
+  return { handle: `@${v}`, url: `https://www.tiktok.com/@${v}` };
+}
+
+/** "Sambawa" → "Dusun Sambawa"; nama yang sudah diawali "Dusun" dibiarkan. */
+export function dusunLabel(name: string): string {
+  return /^dusun\s/i.test(name.trim()) ? name.trim() : `Dusun ${name.trim()}`;
+}

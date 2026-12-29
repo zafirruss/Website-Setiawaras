@@ -7,7 +7,8 @@ export type GroupKey =
   | "SOSIAL_EKONOMI"
   | "LINGKUNGAN_INFRASTRUKTUR"
   | "KEBENCANAAN_KEAMANAN"
-  | "PENDIDIKAN";
+  | "PENDIDIKAN"
+  | "LAINNYA";
 export type KindKey = "FLOW" | "STOCK";
 
 export const GROUP_LABEL: Record<GroupKey, string> = {
@@ -17,6 +18,7 @@ export const GROUP_LABEL: Record<GroupKey, string> = {
   PENDIDIKAN: "Pendidikan",
   LINGKUNGAN_INFRASTRUKTUR: "Lingkungan & Infrastruktur",
   KEBENCANAAN_KEAMANAN: "Kebencanaan & Keamanan",
+  LAINNYA: "Lainnya",
 };
 
 export const GROUP_ORDER: GroupKey[] = [
@@ -26,6 +28,7 @@ export const GROUP_ORDER: GroupKey[] = [
   "PENDIDIKAN",
   "LINGKUNGAN_INFRASTRUKTUR",
   "KEBENCANAAN_KEAMANAN",
+  "LAINNYA",
 ];
 
 export const KIND_LABEL: Record<KindKey, string> = {
