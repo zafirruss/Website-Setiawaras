@@ -13,7 +13,7 @@ const norm = (s: string) =>
 
 /**
  * Pencarian di bagan struktur: perangkat yang cocok (nama, jabatan, atau dusun) disorot,
- * yang lain diredupkan, dan cabang yang berisi hasil dibuka otomatis di tampilan HP.
+ * yang lain diredupkan,.
  * Bagan tetap dirender server; komponen ini hanya menambah/menghapus kelas pada kartunya.
  */
 export default function OrgFinder() {
@@ -46,13 +46,6 @@ export default function OrgFinder() {
     const root = ref.current?.closest(".structure-section");
     const el = Array.from(root?.querySelectorAll<HTMLElement>(".official-card.is-match") ?? []).find((c) => c.offsetParent !== null);
     el?.scrollIntoView({ behavior: document.documentElement.classList.contains("lite") ? "auto" : "smooth", block: "center" });
-  };
-
-  const setAll = (open: boolean) => {
-    ref.current
-      ?.closest(".structure-section")
-      ?.querySelectorAll<HTMLDetailsElement>(".org-list details")
-      .forEach((d) => (d.open = open));
   };
 
   return (
@@ -98,14 +91,6 @@ export default function OrgFinder() {
           "Ketik untuk menyorot perangkat desa pada bagan."
         )}
       </p>
-      <div className="org-expand">
-        <button type="button" className="button outline" onClick={() => setAll(true)}>
-          Buka semua
-        </button>
-        <button type="button" className="button outline" onClick={() => setAll(false)}>
-          Tutup semua
-        </button>
-      </div>
     </div>
   );
 }

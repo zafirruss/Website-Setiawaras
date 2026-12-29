@@ -2837,7 +2837,7 @@ td small {
     font-size: 27px;
   }
   .culture-line-art {
-    right: -30px;
+    right: -25px;
     top: 140px;
     opacity: 0.15;
   }
@@ -4683,103 +4683,306 @@ tr.row-warning td {
   gap: 4px;
   word-break: break-all;
 }
-/* Bagan pohon desktop (pola "CSS tree" murni) */
-.org-tree {
-  overflow-x: auto;
-  padding-bottom: 20px;
+/* Bagan struktur — tata letak mengikuti bagan Profil Desa Setiawaras:
+   Kepala Desa di puncak → garis datar ke Kasi (kiri) & Sekretaris Desa + Kaur (kanan)
+   → garis komando tegak turun ke kurung berisi seluruh Kepala Dusun. */
+.org-chart {
+  --oc-line: #b9cf98;
+  --oc-card: 170px;
+  --oc-gap: 12px;
+  --oc-drop: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  padding: 8px 0 24px;
 }
-.org-tree ul {
+.oc-root,
+.oc-chain {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+/* Kartu: kotak tegak, isi di tengah (seperti kotak pada bagan). */
+.org-chart .official-card {
+  flex-direction: column;
+  justify-content: flex-start;
+  text-align: center;
+  gap: 8px;
+  width: var(--oc-card);
+  min-width: 0;
+  max-width: none;
+  padding: 14px 10px 12px;
+  position: relative;
+  z-index: 1;
+}
+.org-chart .official-card img,
+.org-chart .official-avatar {
+  width: 42px;
+  height: 42px;
+  font-size: 14px;
+}
+.org-chart .official-card .official-position {
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+.org-chart .official-contact {
+  align-items: center;
+}
+.official-card .official-dusun {
+  color: #5f6a52;
+}
+.oc-chain > .official-card,
+.oc-head > .official-card {
+  border-color: var(--oc-line);
+  box-shadow: 0 6px 18px #29462a12;
+}
+.oc-root > .oc-chain > .official-card,
+.oc-root > .oc-chain > .oc-head > .official-card {
+  background: #f4f9ec;
+  border-width: 2px;
+  width: 220px;
+}
+/* Tingkat tengah: dua sisi, garis komando lewat di tengahnya. */
+.oc-mid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 48px;
+  width: 100%;
+  padding-top: var(--oc-drop);
+}
+.oc-mid::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  height: var(--oc-drop);
+  border-left: 2px solid var(--oc-line);
+  transform: translateX(-1px);
+}
+.oc-mid.has-below::before {
+  height: auto;
+  bottom: 0;
+}
+.oc-half {
+  display: flex;
+  min-width: 0;
+}
+.oc-left {
+  justify-content: flex-end;
+}
+.oc-right {
+  justify-content: flex-start;
+}
+/* Pohon klasik (garis datar + garis jatuh) */
+.org-chart ul {
   display: flex;
   justify-content: center;
-  padding-top: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
   position: relative;
 }
-.org-tree > ul {
-  padding-top: 0;
-}
-.org-tree li {
-  list-style: none;
+.org-chart li {
   display: flex;
   flex-direction: column;
   align-items: center;
   position: relative;
-  padding: 24px 8px 0;
+  padding: var(--oc-drop) 6px 0;
 }
-.org-tree li::before,
-.org-tree li::after {
+.org-chart li::before {
+  /* garis datar selebar li */
   content: "";
   position: absolute;
   top: 0;
+  left: 0;
+  right: 0;
+  border-top: 2px solid var(--oc-line);
+}
+.org-chart li:first-child::before {
+  left: 50%;
+}
+.org-chart li:last-child::before {
   right: 50%;
-  width: 50%;
-  height: 24px;
-  border-top: 2px solid #cfd9bf;
 }
-.org-tree li::after {
-  right: auto;
-  left: 50%;
-  border-left: 2px solid #cfd9bf;
-}
-.org-tree li:only-child::before,
-.org-tree li:only-child::after {
+.org-chart li:only-child::before {
   display: none;
 }
-.org-tree li:only-child {
-  padding-top: 0;
-}
-.org-tree li:first-child::before,
-.org-tree li:last-child::after {
-  border: 0 none;
-}
-.org-tree li:last-child::before {
-  border-right: 2px solid #cfd9bf;
-  border-radius: 0 6px 0 0;
-}
-.org-tree li:first-child::after {
-  border-radius: 6px 0 0 0;
-}
-.org-tree ul ul::before {
+.org-chart li::after {
+  /* garis jatuh ke kartu */
   content: "";
   position: absolute;
   top: 0;
   left: 50%;
-  height: 24px;
-  border-left: 2px solid #cfd9bf;
+  height: var(--oc-drop);
+  border-left: 2px solid var(--oc-line);
+  transform: translateX(-1px);
 }
-/* Daftar bertingkat ponsel */
-.org-list {
-  display: none;
+.org-chart ul ul {
+  padding-top: var(--oc-drop);
 }
-.org-list ul {
-  padding-left: 18px;
-  border-left: 2px solid #e3e8da;
-  margin-left: 20px;
+.org-chart ul ul::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: var(--oc-drop);
+  border-left: 2px solid var(--oc-line);
+  transform: translateX(-1px);
 }
-.org-list li {
-  list-style: none;
-  margin-top: 10px;
+/* Garis datar tingkat tengah menyambung ke garis komando di tengah. */
+.oc-left > ul > li:last-child::before {
+  display: block;
+  right: -25px;
 }
-.org-list summary {
-  list-style: none;
-  cursor: pointer;
+.oc-left > ul > li:first-child::before {
+  left: 50%;
 }
-.org-list summary::-webkit-details-marker {
-  display: none;
+.oc-right > ul > li:first-child::before {
+  display: block;
+  left: -25px;
 }
-.org-list .official-card {
-  max-width: none;
+.oc-right > ul > li:last-child::before {
+  right: 50%;
 }
-.org-count {
-  display: inline-block;
-  font-size: 12.5px;
+.oc-right > ul > li:only-child::before {
+  left: -25px;
+  right: 50%;
+}
+.oc-left > ul > li:only-child::before {
+  left: 50%;
+  right: -25px;
+}
+/* Kurung Kepala Dusun di ujung garis komando. */
+.oc-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding-top: 34px;
+}
+.oc-step::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 34px;
+  border-left: 2px solid var(--oc-line);
+  transform: translateX(-1px);
+}
+.oc-row-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
   color: #4f7f2f;
-  margin: 4px 0 0 14px;
+  background: #fff;
+  border: 1px solid #d8e4c6;
+  border-radius: 999px;
+  padding: 3px 12px;
+  margin-bottom: -12px;
+  position: relative;
+  z-index: 2;
 }
-.org-count::before {
-  content: "▸ ";
+.oc-cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: var(--oc-gap);
 }
-details[open] > summary .org-count::before {
-  content: "▾ ";
+.oc-cards.is-group {
+  width: 100%;
+  padding: 26px 18px 18px;
+  border: 2px solid var(--oc-line);
+  border-top-width: 0;
+  border-bottom-width: 0;
+  border-radius: 18px;
+  background: #fafcf6;
+  position: relative;
+}
+/* sudut kurung atas & bawah */
+.oc-cards.is-group::before,
+.oc-cards.is-group::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  height: 18px;
+  border: 2px solid var(--oc-line);
+  pointer-events: none;
+}
+.oc-cards.is-group::before {
+  top: 0;
+  border-bottom: 0;
+  border-radius: 18px 18px 0 0;
+}
+.oc-cards.is-group::after {
+  bottom: 0;
+  border-top: 0;
+  border-radius: 0 0 18px 18px;
+}
+.oc-cards.is-same .official-card {
+  width: 196px;
+}
+/* Kepala Desa + lembaga mitra (BPD) dengan garis koordinasi putus-putus. */
+.oc-head {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  width: 100%;
+}
+.oc-partners {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  justify-self: start;
+}
+.oc-partner {
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding-left: 78px;
+}
+.oc-partner::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 78px;
+  border-top: 2px dashed #b9cf98;
+}
+.oc-partner-tag {
+  position: absolute;
+  left: 10px;
+  top: calc(50% - 20px);
+  font-size: 10.5px;
+  color: #7a846c;
+}
+.oc-legend {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: #6b7560;
+  margin: 4px 0 18px;
+}
+.oc-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.oc-line {
+  display: inline-block;
+  width: 28px;
+  border-top: 2px solid #b9cf98;
+}
+.oc-line.is-dashed {
+  border-top-style: dashed;
 }
 .org-others {
   margin-top: 50px;
@@ -4821,23 +5024,170 @@ details[open] > summary .org-count::before {
   font-size: 13px;
   color: #5f6a52;
 }
-@media (max-width: 980px) {
-  .org-tree {
+/* Layar sedang & HP: tingkat tengah ditumpuk ke bawah (Kasi, lalu Sekretaris + Kaur). */
+@media (max-width: 1199px) {
+  .oc-mid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 0;
+  }
+  .oc-mid::before,
+  .oc-mid.has-below::before {
     display: none;
   }
-  .org-list {
-    display: block;
+  .oc-half {
+    position: relative;
+    justify-content: center;
+    width: 100%;
+    padding-top: 34px;
+  }
+  .oc-half:empty {
+    display: none;
+  }
+  .oc-half::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    height: 34px;
+    border-left: 2px solid var(--oc-line);
+    transform: translateX(-1px);
+  }
+  .oc-left > ul {
+    flex-wrap: wrap;
+    gap: var(--oc-gap);
+    padding: 18px;
+    border: 1px dashed #cfdcbc;
+    border-radius: 16px;
+    background: #fafcf6;
+  }
+  .oc-left > ul > li {
+    padding: 0;
+  }
+  .oc-left > ul > li::before,
+  .oc-left > ul > li::after {
+    display: none !important;
+  }
+  .oc-right > ul > li {
+    padding-top: 0;
+  }
+  .oc-right > ul > li::before,
+  .oc-right > ul > li::after {
+    display: none !important;
+  }
+}
+@media (max-width: 760px) {
+  /* HP: mitra (BPD) pindah ke atas Kepala Desa, garis koordinasi tegak. */
+  .oc-head {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+  .oc-head > span:first-child {
+    display: none;
+  }
+  .oc-partners {
+    order: -1;
+    justify-self: center;
+  }
+  .oc-partner {
+    flex-direction: column;
+    padding: 0 0 34px;
+  }
+  .oc-partner::before {
+    left: 50%;
+    top: auto;
+    bottom: 0;
+    width: 0;
+    height: 34px;
+    border-top: 0;
+    border-left: 2px dashed var(--oc-line);
+  }
+  .oc-partner-tag {
+    left: calc(50% + 8px);
+    top: auto;
+    bottom: 10px;
+  }
+  /* HP: kartu mendatar selebar layar, cabang bertingkat ditumpuk. */
+  .org-chart {
+    --oc-gap: 10px;
+  }
+  .org-chart .official-card,
+  .oc-cards.is-same .official-card,
+  .oc-root > .oc-chain > .official-card,
+  .oc-root > .oc-chain > .oc-head > .official-card {
+    flex-direction: row;
+    text-align: left;
+    width: 100%;
+    max-width: 340px;
+  }
+  .org-chart .official-contact {
+    align-items: flex-start;
+  }
+  .oc-left > ul,
+  .oc-cards.is-group {
+    padding: 22px 10px 12px;
+  }
+  .oc-left > ul {
+    flex-direction: column;
+    align-items: center;
+  }
+  .oc-left > ul > li {
+    width: 100%;
+  }
+  /* Bawahan cabang (mis. Kaur di bawah Sekretaris Desa) dikelompokkan dalam satu kotak. */
+  .org-chart ul ul {
+    flex-direction: column;
+    align-items: center;
+    gap: var(--oc-gap);
+    width: 100%;
+    margin-top: 34px;
+    padding: 18px 10px 12px;
+    border: 1px dashed #cfdcbc;
+    border-radius: 16px;
+    background: #fafcf6;
+  }
+  .org-chart ul ul::before {
+    top: -34px;
+    height: 34px;
+  }
+  .org-chart ul ul > li {
+    padding: 0;
+    width: 100%;
+  }
+  .org-chart ul ul > li::before,
+  .org-chart ul ul > li::after {
+    display: none;
+  }
+  /* Tingkat lebih dalam (mis. staf di bawah Kaur): menjorok di bawah atasannya. */
+  .org-chart ul ul ul {
+    align-items: stretch;
+    width: auto;
+    max-width: 340px;
+    margin: 6px 0 0 28px;
+    padding: 0 0 0 12px;
+    border: 0;
+    border-left: 2px solid var(--oc-line);
+    border-radius: 0;
+    background: none;
+    align-self: center;
+  }
+  .org-chart ul ul ul::before {
+    display: none;
+  }
+  .org-chart ul ul ul .official-card {
+    max-width: 300px;
+  }
+}
+/* HP agak lebar: kartu Kepala Dusun dua kolom. */
+@media (min-width: 521px) and (max-width: 760px) {
+  .org-chart .oc-cards.is-same .official-card {
+    width: calc(50% - var(--oc-gap) / 2);
   }
 }
 @media print {
-  .org-tree {
-    display: block !important;
-    overflow: visible;
-  }
-  .org-list {
-    display: none !important;
-  }
-  .official-card {
+  .official-card,
+  .oc-cards {
     break-inside: avoid;
   }
 }
@@ -5883,15 +6233,6 @@ html {
   align-items: center;
   gap: 6px;
 }
-.org-expand {
-  display: none;
-  gap: 8px;
-  width: 100%;
-}
-.org-expand .button {
-  padding: 8px 14px;
-  font-size: 12.5px;
-}
 .official-card {
   transition:
     opacity 0.25s,
@@ -5912,11 +6253,6 @@ html {
   box-shadow:
     0 0 0 3px #b7d77366,
     0 10px 24px #29462a14;
-}
-@media (max-width: 980px) {
-  .org-expand {
-    display: flex;
-  }
 }
 @media (hover: none) {
   .official-card:hover,

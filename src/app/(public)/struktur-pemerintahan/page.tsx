@@ -3,7 +3,7 @@ import Icon from "@/components/Icon";
 import OrgFinder from "@/components/public/OrgFinder";
 import { EmptyState, PageHero } from "@/components/public/ui";
 import { critical, prisma } from "@/lib/db";
-import { buildVisibleTree, initials, splitRoots, type Tree } from "@/lib/officials";
+import { buildVisibleTree, chartLayout, initials, splitRoots, type Tree } from "@/lib/officials";
 import { pageInfo } from "@/lib/site";
 import { pageText } from "@/lib/site-settings";
 import { getSiteSettings } from "@/lib/site-settings-server";
@@ -43,7 +43,7 @@ function term(o: Official): string | null {
   return null;
 }
 
-function Card({ o }: { o: Official }) {
+function Card({ o, dusunTitle = false }: { o: Official; dusunTitle?: boolean }) {
   const showPhoto = o.photoConsent && o.photoUrl;
   const showContact = o.contactConsent && (o.phone || o.email);
   const t = term(o);
@@ -58,9 +58,10 @@ function Card({ o }: { o: Official }) {
         </span>
       )}
       <div>
-        <small className="official-position">{o.position}</small>
+        {/* Kepala Dusun di dalam kurung: judul kartu = nama dusunnya (seperti "KAWIL BATULAWANG"). */}
+        <small className="official-position">{dusunTitle && o.dusun ? dusunName(o.dusun.name) : o.position}</small>
         <strong>{o.name}</strong>
-        {o.dusun && <small>{o.dusun.name}</small>}
+        {o.dusun && !dusunTitle && <small className="official-dusun">{dusunName(o.dusun.name)}</small>}
         {t && <small>{t}</small>}
         {showContact && (
           <span className="official-contact">
@@ -81,40 +82,98 @@ function Card({ o }: { o: Official }) {
   );
 }
 
-/** Bagan pohon untuk layar lebar (CSS murni). */
-function OrgTree({ nodes }: { nodes: Tree<Official>[] }) {
+const dusunName = (n: string) => (/^dusun\s/i.test(n) ? n : `Dusun ${n}`);
+
+/** Cabang bagan pohon klasik: kartu, lalu bawahannya berjajar di bawah garis datar. */
+function TreeItem({ n }: { n: Tree<Official> }) {
   return (
-    <ul>
-      {nodes.map((n) => (
-        <li key={n.id}>
-          <Card o={n} />
-          {n.children.length > 0 && <OrgTree nodes={n.children} />}
-        </li>
-      ))}
-    </ul>
+    <li>
+      <Card o={n} />
+      {n.children.length > 0 && (
+        <ul>
+          {n.children.map((c) => (
+            <TreeItem key={c.id} n={c} />
+          ))}
+        </ul>
+      )}
+    </li>
   );
 }
 
-/** Daftar bertingkat yang bisa dilipat untuk ponsel. */
-function OrgList({ nodes, depth = 0 }: { nodes: Tree<Official>[]; depth?: number }) {
+/**
+ * Bagan mengikuti tata letak Profil Desa Setiawaras: Kepala Desa di puncak; garis datar ke
+ * Kasi (kiri) dan Sekretaris Desa beserta Kaur (kanan); garis komando tegak lurus turun
+ * dari Kepala Desa sampai kurung berisi seluruh Kepala Dusun di bagian bawah.
+ */
+function Chart({ node, partners = [] }: { node: Tree<Official>; partners?: Tree<Official>[] }) {
+  const { left, right, bottom } = chartLayout(node.children);
+  const hasMid = left.length > 0 || right.length > 0;
   return (
-    <ul className={depth === 0 ? "org-list" : undefined}>
-      {nodes.map((n) => (
-        <li key={n.id}>
-          {n.children.length > 0 ? (
-            <details open={depth < 1}>
-              <summary>
-                <Card o={n} />
-                <span className="org-count">{n.children.length} bawahan</span>
-              </summary>
-              <OrgList nodes={n.children} depth={depth + 1} />
-            </details>
-          ) : (
-            <Card o={n} />
-          )}
-        </li>
+    <div className="oc-chain">
+      {partners.length > 0 ? (
+        <div className="oc-head">
+          <span aria-hidden="true" />
+          <Card o={node} />
+          <div className="oc-partners">
+            {partners.map((p) => (
+              <div key={p.id} className="oc-partner">
+                <span className="oc-partner-tag">Koordinasi</span>
+                <Card o={p} />
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <Card o={node} />
+      )}
+      {hasMid && (
+        <div className={`oc-mid ${bottom.length > 0 ? "has-below" : ""}`}>
+          <div className="oc-half oc-left">
+            {left.length > 0 && (
+              <ul>
+                {left.map((c) => (
+                  <TreeItem key={c.id} n={c} />
+                ))}
+              </ul>
+            )}
+          </div>
+          <div className="oc-half oc-right">
+            {right.length > 0 && (
+              <ul>
+                {right.map((c) => (
+                  <TreeItem key={c.id} n={c} />
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      )}
+      {bottom.map((s) => (
+        <div key={s.key} className="oc-step oc-row">
+          <span className="oc-row-label">{s.label}</span>
+          <div className="oc-cards is-group is-same">
+            {s.nodes.map((c) => (
+              <Card key={c.id} o={c} dusunTitle />
+            ))}
+          </div>
+        </div>
       ))}
-    </ul>
+    </div>
+  );
+}
+
+function Legend({ partner }: { partner: boolean }) {
+  return (
+    <div className="oc-legend" aria-hidden="true">
+      <span>
+        <i className="oc-line" /> Garis komando
+      </span>
+      {partner && (
+        <span>
+          <i className="oc-line is-dashed" /> Garis koordinasi
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -144,6 +203,10 @@ export default async function StructurePage() {
     [],
   );
   const { main, others } = splitRoots(buildVisibleTree(rows, () => true));
+  // Lembaga mitra tanpa bawahan (mis. BPD) tampil di samping Kepala Desa dengan garis koordinasi;
+  // lembaga yang punya susunan sendiri tetap dibagankan terpisah.
+  const partners = others.filter((o) => o.children.length === 0);
+  const groups = others.filter((o) => o.children.length > 0);
   const info = pageText(await getSiteSettings(), "struktur-pemerintahan");
   return (
     <>
@@ -154,17 +217,24 @@ export default async function StructurePage() {
         ) : (
           <>
             <OrgFinder />
-            <div className="org-tree" aria-label="Bagan struktur pemerintahan desa">
-              <OrgTree nodes={main} />
+            <Legend partner={partners.length > 0} />
+            <div className="org-chart" aria-label="Bagan struktur pemerintahan desa">
+              {main.map((root, i) => (
+                <div key={root.id} className="oc-root">
+                  <Chart node={root} partners={i === 0 ? partners : []} />
+                </div>
+              ))}
             </div>
-            <OrgList nodes={main} />
-            {others.length > 0 && (
+            {groups.length > 0 && (
               <div className="org-others">
                 <h2>Lembaga lain</h2>
-                <div className="org-tree">
-                  <OrgTree nodes={others} />
+                <div className="org-chart">
+                  {groups.map((g) => (
+                    <div key={g.id} className="oc-root">
+                      <Chart node={g} />
+                    </div>
+                  ))}
                 </div>
-                <OrgList nodes={others} />
               </div>
             )}
           </>

@@ -136,3 +136,61 @@ export const POSITION_SUGGESTIONS = [
   "Ketua BPD",
   "Staf Desa",
 ];
+
+/* ───────────── Bagan "garis komando ke bawah" ───────────── */
+
+/** Rumpun jabatan untuk mengelompokkan perangkat setingkat dalam satu baris bagan. */
+export function roleGroup(position: string): { key: string; label: string; rank: number } {
+  const p = position.toLowerCase();
+  if (/sekretaris|sekdes|carik/.test(p)) return { key: "sekretaris", label: "Sekretariat", rank: 1 };
+  if (/^kaur\b|kepala urusan/.test(p)) return { key: "kaur", label: "Kepala Urusan", rank: 2 };
+  if (/^kasi\b|kepala seksi/.test(p)) return { key: "kasi", label: "Kepala Seksi", rank: 3 };
+  if (/kepala dusun|kadus|kepala wilayah/.test(p)) return { key: "kadus", label: "Kepala Dusun", rank: 4 };
+  if (/staf|operator/.test(p)) return { key: "staf", label: "Staf", rank: 5 };
+  return { key: `lain:${p.trim()}`, label: position.trim(), rank: 6 };
+}
+
+export type ChainStep<T> =
+  | { kind: "branch"; node: Tree<T> }
+  | { kind: "row"; key: string; label: string; nodes: Tree<T>[] };
+
+/**
+ * Menyusun bawahan satu atasan menjadi tahapan dari atas ke bawah:
+ * bawahan yang punya bawahan lagi (mis. Sekretaris Desa) menjadi cabang tersendiri,
+ * sisanya dikelompokkan per rumpun jabatan (Kaur, Kasi, Kepala Dusun, ...).
+ * Urutan mengikuti tingkatan SOTK, lalu urutan tampil.
+ */
+export function chainSteps<T extends TreeNode & { position: string }>(children: Tree<T>[]): ChainStep<T>[] {
+  type Slot = { rank: number; order: number; step: ChainStep<T> };
+  const slots: Slot[] = [];
+  const rows = new Map<string, Slot & { step: { kind: "row"; key: string; label: string; nodes: Tree<T>[] } }>();
+  children.forEach((c, i) => {
+    const g = roleGroup(c.position);
+    if (c.children.length > 0) {
+      slots.push({ rank: g.rank, order: i, step: { kind: "branch", node: c } });
+      return;
+    }
+    const existing = rows.get(g.key);
+    if (existing) existing.step.nodes.push(c);
+    else {
+      const slot = { rank: g.rank, order: i, step: { kind: "row" as const, key: g.key, label: g.label, nodes: [c] } };
+      rows.set(g.key, slot);
+      slots.push(slot);
+    }
+  });
+  return slots.sort((a, b) => a.rank - b.rank || a.order - b.order).map((s) => s.step);
+}
+
+/**
+ * Tata letak bagan desa (mengikuti bagan Profil Desa Setiawaras):
+ * tengah-kiri = perangkat tanpa bawahan selain Kepala Dusun (Kasi), tengah-kanan = cabang
+ * (Sekretaris Desa beserta Kaur), bawah = Kepala Dusun dalam satu kurung di ujung garis komando.
+ */
+export function chartLayout<T extends TreeNode & { position: string }>(children: Tree<T>[]) {
+  const steps = chainSteps(children);
+  return {
+    left: steps.flatMap((s) => (s.kind === "row" && s.key !== "kadus" ? s.nodes : [])),
+    right: steps.flatMap((s) => (s.kind === "branch" ? [s.node] : [])),
+    bottom: steps.flatMap((s) => (s.kind === "row" && s.key === "kadus" ? [s] : [])),
+  };
+}
