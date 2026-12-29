@@ -2430,6 +2430,25 @@ td small {
     padding: 28px;
   }
 }
+/* Tablet lanskap (±1024px): menu atas sedikit dirapatkan supaya header tidak melebihi layar. */
+@media (min-width: 981px) and (max-width: 1100px) {
+  .header-inner {
+    gap: 14px;
+  }
+  .header-inner nav {
+    gap: 13px;
+  }
+  .header-inner nav > a,
+  .nav-dropdown > button {
+    font-size: 13.5px;
+  }
+}
+/* Sedikit di atas batas menu HP, tombol aksi header disembunyikan seperti di bawah 980px. */
+@media (min-width: 981px) and (max-width: 1023px) {
+  .header-actions > .button {
+    display: none;
+  }
+}
 @media (max-width: 980px) {
   .header-inner nav {
     gap: 16px;
@@ -5076,6 +5095,150 @@ tr.row-warning td {
   .oc-right > ul > li::after {
     display: none !important;
   }
+  /* Bawahan cabang (mis. Kaur di bawah Sekretaris Desa) dalam satu kotak; kartu yang tidak muat
+     turun ke baris berikutnya sehingga bagan tidak pernah perlu digeser kanan-kiri. */
+  .org-chart ul ul {
+    flex-wrap: wrap;
+    gap: var(--oc-gap);
+    max-width: 100%;
+    margin-top: 34px;
+    padding: 18px;
+    border: 1px dashed #cfdcbc;
+    border-radius: 16px;
+    background: #fafcf6;
+  }
+  .org-chart ul ul::before {
+    top: -34px;
+    height: 34px;
+  }
+  .org-chart ul ul > li {
+    padding: 0;
+  }
+  .org-chart ul ul > li::before,
+  .org-chart ul ul > li::after {
+    display: none;
+  }
+  /* Tingkat lebih dalam (mis. staf di bawah Kaur): daftar menjorok tepat di bawah atasannya. */
+  .org-chart ul ul ul {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 6px;
+    margin: 6px 0 0 14px;
+    padding: 0 0 0 10px;
+    border: 0;
+    border-left: 2px solid var(--oc-line);
+    border-radius: 0;
+    background: none;
+  }
+  .org-chart ul ul ul::before {
+    display: none;
+  }
+  .org-chart ul ul ul .official-card {
+    width: calc(var(--oc-card) - 24px);
+  }
+  /* Baris kartu tingkat tengah boleh menyempit mengikuti layar. */
+  .oc-half > ul,
+  .oc-half > ul > li {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+/* Bagan lebih lebar dari layar (mis. desktop dengan banyak perangkat): OrgChartFit memberi kelas
+   is-compact dan bagan memakai susunan bertumpuk yang sama dengan tablet. Salinan aturan di atas. */
+:where(.org-chart.is-compact) .oc-mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 0;
+}
+:where(.org-chart.is-compact) .oc-mid::before,
+:where(.org-chart.is-compact) .oc-mid.has-below::before {
+  display: none;
+}
+:where(.org-chart.is-compact) .oc-half {
+  position: relative;
+  justify-content: center;
+  width: 100%;
+  padding-top: 34px;
+}
+:where(.org-chart.is-compact) .oc-half:empty {
+  display: none;
+}
+:where(.org-chart.is-compact) .oc-half::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 34px;
+  border-left: 2px solid var(--oc-line);
+  transform: translateX(-1px);
+}
+:where(.org-chart.is-compact) .oc-left > ul {
+  flex-wrap: wrap;
+  gap: var(--oc-gap);
+  padding: 18px;
+  border: 1px dashed #cfdcbc;
+  border-radius: 16px;
+  background: #fafcf6;
+}
+:where(.org-chart.is-compact) .oc-left > ul > li {
+  padding: 0;
+}
+:where(.org-chart.is-compact) .oc-left > ul > li::before,
+:where(.org-chart.is-compact) .oc-left > ul > li::after {
+  display: none !important;
+}
+:where(.org-chart.is-compact) .oc-right > ul > li {
+  padding-top: 0;
+}
+:where(.org-chart.is-compact) .oc-right > ul > li::before,
+:where(.org-chart.is-compact) .oc-right > ul > li::after {
+  display: none !important;
+}
+.org-chart:where(.is-compact) ul ul {
+  flex-wrap: wrap;
+  gap: var(--oc-gap);
+  max-width: 100%;
+  margin-top: 34px;
+  padding: 18px;
+  border: 1px dashed #cfdcbc;
+  border-radius: 16px;
+  background: #fafcf6;
+}
+.org-chart:where(.is-compact) ul ul::before {
+  top: -34px;
+  height: 34px;
+}
+.org-chart:where(.is-compact) ul ul > li {
+  padding: 0;
+}
+.org-chart:where(.is-compact) ul ul > li::before,
+.org-chart:where(.is-compact) ul ul > li::after {
+  display: none;
+}
+.org-chart:where(.is-compact) ul ul ul {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 6px;
+  margin: 6px 0 0 14px;
+  padding: 0 0 0 10px;
+  border: 0;
+  border-left: 2px solid var(--oc-line);
+  border-radius: 0;
+  background: none;
+}
+.org-chart:where(.is-compact) ul ul ul::before {
+  display: none;
+}
+.org-chart:where(.is-compact) ul ul ul .official-card {
+  width: calc(var(--oc-card) - 24px);
+}
+:where(.org-chart.is-compact) .oc-half > ul,
+:where(.org-chart.is-compact) .oc-half > ul > li {
+  min-width: 0;
+  max-width: 100%;
 }
 @media (max-width: 760px) {
   /* HP: mitra (BPD) pindah ke atas Kepala Desa, garis koordinasi tegak. */
@@ -5176,6 +5339,7 @@ tr.row-warning td {
     display: none;
   }
   .org-chart ul ul ul .official-card {
+    width: 100%;
     max-width: 300px;
   }
 }

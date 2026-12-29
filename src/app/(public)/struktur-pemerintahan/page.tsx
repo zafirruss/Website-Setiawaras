@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Icon from "@/components/Icon";
+import OrgChartFit from "@/components/public/OrgChartFit";
 import OrgFinder from "@/components/public/OrgFinder";
 import { EmptyState, PageHero } from "@/components/public/ui";
 import { critical, prisma } from "@/lib/db";
@@ -218,23 +219,23 @@ export default async function StructurePage() {
           <>
             <OrgFinder />
             <Legend partner={partners.length > 0} />
-            <div className="org-chart" aria-label="Bagan struktur pemerintahan desa">
+            <OrgChartFit label="Bagan struktur pemerintahan desa">
               {main.map((root, i) => (
                 <div key={root.id} className="oc-root">
                   <Chart node={root} partners={i === 0 ? partners : []} />
                 </div>
               ))}
-            </div>
+            </OrgChartFit>
             {groups.length > 0 && (
               <div className="org-others">
                 <h2>Lembaga lain</h2>
-                <div className="org-chart">
+                <OrgChartFit label="Bagan lembaga lain">
                   {groups.map((g) => (
                     <div key={g.id} className="oc-root">
                       <Chart node={g} />
                     </div>
                   ))}
-                </div>
+                </OrgChartFit>
               </div>
             )}
           </>
