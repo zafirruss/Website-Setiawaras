@@ -182,15 +182,23 @@ export function chainSteps<T extends TreeNode & { position: string }>(children: 
 }
 
 /**
- * Tata letak bagan desa (mengikuti bagan Profil Desa Setiawaras):
- * tengah-kiri = perangkat tanpa bawahan selain Kepala Dusun (Kasi), tengah-kanan = cabang
- * (Sekretaris Desa beserta Kaur), bawah = Kepala Dusun dalam satu kurung di ujung garis komando.
+ * Tata letak bagan desa (mengikuti papan struktur resmi Desa Setiawaras):
+ * kanan = Sekretaris Desa (dikenali dari teks jabatan, dengan atau tanpa Kaur di bawahnya),
+ * duduk satu tingkat lebih tinggi pada garis datar dari garis komando;
+ * kiri = perangkat lain di bawah Kepala Desa (Kasi, dst.), terurut tingkatan SOTK lalu urutan tampil;
+ * bawah = Kepala Dusun dalam satu kurung di ujung garis komando.
  */
 export function chartLayout<T extends TreeNode & { position: string }>(children: Tree<T>[]) {
-  const steps = chainSteps(children);
+  const isSecretary = (c: Tree<T>) => roleGroup(c.position).key === "sekretaris";
+  const isKadusRow = (c: Tree<T>) => c.children.length === 0 && roleGroup(c.position).key === "kadus";
+  const left = children
+    .map((c, i) => ({ c, i, rank: roleGroup(c.position).rank }))
+    .filter(({ c }) => !isSecretary(c) && !isKadusRow(c))
+    .sort((a, b) => a.rank - b.rank || a.i - b.i)
+    .map(({ c }) => c);
   return {
-    left: steps.flatMap((s) => (s.kind === "row" && s.key !== "kadus" ? s.nodes : [])),
-    right: steps.flatMap((s) => (s.kind === "branch" ? [s.node] : [])),
-    bottom: steps.flatMap((s) => (s.kind === "row" && s.key === "kadus" ? [s] : [])),
+    left,
+    right: children.filter(isSecretary),
+    bottom: chainSteps(children.filter(isKadusRow)).flatMap((s) => (s.kind === "row" ? [s] : [])),
   };
 }

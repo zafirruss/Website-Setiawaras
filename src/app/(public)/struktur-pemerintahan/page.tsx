@@ -102,9 +102,10 @@ function TreeItem({ n }: { n: Tree<Official> }) {
 }
 
 /**
- * Bagan mengikuti tata letak Profil Desa Setiawaras: Kepala Desa di puncak; garis datar ke
- * Kasi (kiri) dan Sekretaris Desa beserta Kaur (kanan); garis komando tegak lurus turun
- * dari Kepala Desa sampai kurung berisi seluruh Kepala Dusun di bagian bawah.
+ * Bagan mengikuti papan struktur resmi Desa Setiawaras: Kepala Desa di puncak; garis datar dari
+ * garis komando masuk ke sisi kiri kartu Sekretaris Desa (kanan, satu tingkat lebih tinggi), para
+ * Kasi menggantung di bawah garis yang sama (kiri), Kaur beserta stafnya menggantung di bawah
+ * Sekretaris; garis komando tegak lurus turun sampai kurung berisi seluruh Kepala Dusun.
  */
 function Chart({ node, partners = [] }: { node: Tree<Official>; partners?: Tree<Official>[] }) {
   const { left, right, bottom } = chartLayout(node.children);
@@ -128,7 +129,7 @@ function Chart({ node, partners = [] }: { node: Tree<Official>; partners?: Tree<
         <Card o={node} />
       )}
       {hasMid && (
-        <div className={`oc-mid ${bottom.length > 0 ? "has-below" : ""}`}>
+        <div className={`oc-mid${bottom.length > 0 ? " has-below" : ""}${right.length > 0 ? " has-sec" : ""}`}>
           <div className="oc-half oc-left">
             {left.length > 0 && (
               <ul>

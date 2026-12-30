@@ -4874,6 +4874,41 @@ tr.row-warning td {
   left: 50%;
   right: -25px;
 }
+/* Papan struktur resmi: Sekretaris Desa satu tingkat lebih tinggi daripada Kasi. Garis datar dari
+   garis komando masuk ke sisi kiri kartunya (setinggi avatar), para Kasi menggantung di bawah
+   garis yang sama, Kaur menggantung di bawah Sekretaris. Hanya layar lebar dengan bagan klasik;
+   tablet, HP, dan .is-compact tetap memakai susunan bertumpuk. */
+@media (min-width: 1200px) {
+  .org-chart:not(.is-compact) .oc-mid.has-sec {
+    --oc-sec-lift: 35px; /* tepi atas kartu Sekretaris → garis datar (tengah avatar) */
+    --oc-kasi-drop: 64px; /* garis jatuh Kasi: baris Kasi tepat di bawah kartu Sekretaris */
+    padding-top: calc(var(--oc-drop) + var(--oc-sec-lift));
+  }
+  .org-chart:not(.is-compact) .oc-mid.has-sec::before {
+    height: calc(var(--oc-drop) + var(--oc-sec-lift));
+  }
+  .org-chart:not(.is-compact) .oc-mid.has-sec.has-below::before {
+    height: auto;
+  }
+  .org-chart:not(.is-compact) .oc-mid.has-sec .oc-right {
+    margin-top: calc(-1 * var(--oc-sec-lift));
+  }
+  .org-chart:not(.is-compact) .oc-mid.has-sec .oc-right > ul > li {
+    padding-top: 0;
+  }
+  .org-chart:not(.is-compact) .oc-mid.has-sec .oc-right > ul > li::before {
+    top: var(--oc-sec-lift);
+  }
+  .org-chart:not(.is-compact) .oc-mid.has-sec .oc-right > ul > li::after {
+    display: none;
+  }
+  .org-chart:not(.is-compact) .oc-mid.has-sec .oc-left > ul > li {
+    padding-top: var(--oc-kasi-drop);
+  }
+  .org-chart:not(.is-compact) .oc-mid.has-sec .oc-left > ul > li::after {
+    height: var(--oc-kasi-drop);
+  }
+}
 /* Kurung Kepala Dusun di ujung garis komando. */
 .oc-step {
   position: relative;
